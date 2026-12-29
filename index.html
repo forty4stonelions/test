@@ -1211,6 +1211,7 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     if(box&&!startIn&&locked!==box){unlock();box.style.overflowY='hidden';locked=box}
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
+<style id="sign-warn">.sign-warn{background:#f6dde4;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
 </head>
 <body class="ws">
 <noscript>请启用 JavaScript。</noscript>
@@ -4805,6 +4806,7 @@ async function queuePage(el, arg, page) {
   const modeSel = ap ? h('select', {class: 'sm'}, h('option', {value: 'diff'}, '对照已批准版'), h('option', {value: 'plain'}, '只看草稿')) : null;
   if (modeSel) modeSel.addEventListener('change', () => { mode = modeSel.value; drawCopy(); });
   drawCopy();
+  if (st !== '待审核') { const bn = signBanner(sel); if (bn) main.append(bn); }
   main.append(panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '待审核草稿'), h('a', {class: 'path', 'data-path': sel.draft}, basename(sel.draft)), h('span', {class: 'sp'}), modeSel, ap ? h('span', {class: 'muted sm'}, '已批准：' + basename(sel.approved)) : null,
     btn('修改', () => { DRAFT_BACK = page; go('draft', sel.path); }, 'ghost sm')),
     pend.length ? h('div', {class: 'pend-warn'}, `文案里还有 ${pend.length} 处「[待确认]」。没有依据的内容不能写进文案：点「修改」删掉或改写，之后才能审核通过、批准。`) : null, copyBox));
@@ -4892,24 +4894,30 @@ async function queuePage(el, arg, page) {
       else setStatus(sel, '待批示', '审核通过');
       await saveData(); updateCounts(); toast(noAmz ? '审核通过，状态：待生成（接着生成亚马逊专用）' : '审核通过，状态：待批示'); goNext();
     })]
-    : [btn('退回修正', doReturn, 'ghost'), btn('批准', async () => {
-      noPend();
-      if (!(await chkGate('批准'))) return;
-      if (items.length && checked().length < items.length && !(await confirmBox('批准', `最终批准标准还有 ${items.length - checked().length} 项未勾选，仍然批准？`, '批准'))) return;
-      // 名字和日期写进主档审批区块：线上照账号的「审批栏」设定签那一行，本机没有账号就两行一起签；两行都有名字才归档、变「已批准」（画面不变）
-      const rows = typeof EXT !== 'undefined' && EXT.hooks && EXT.hooks.signRows ? EXT.hooks.signRows() : SIGN_DEPTS;
-      if (!rows.length) { toast('这个账号没有审批栏，不能批准'); return; }
-      const by = reviewer.value.trim() || operator();
-      busyOn('归档中…');
-      let name = '';
-      try {
-        const sg = signsOf(sel);
-        for (const d of rows) { sg[d] = {by, date: fmtDate()}; await writeSignRow(skuBy(sel.path) || sel, d, `${by} ${fmtDate().replace(/-/g, '/')}`); }
-        if (SIGN_DEPTS.every(d => sg[d])) { name = await approveDraft(skuBy(sel.path) || sel, {by, comment: comment.value.trim()}); rec('批准'); delete CF[sel.draft]; }
-        await saveData();
-      } finally { busyOff(); }
-      toast(name ? '已批准：' + name : `已记下${rows.join('、')}的批准，等另一行`); goNext();
-    })];
+    : [btn('退回修正', doReturn, 'ghost'), (() => {
+      // 线上照账号的「审批栏」签那一行，本机没有账号就两行一起签；两行都有名字才归档、变「已批准」
+      const online = typeof EXT !== 'undefined' && EXT.hooks && EXT.hooks.signRows;
+      const rows = online ? EXT.hooks.signRows() : SIGN_DEPTS, sg0 = signsOf(sel);
+      const b = btn('批准', async () => {
+        noPend();
+        if (!rows.length) { toast('这个账号没有审批栏，不能批准'); return; }
+        if (!(await chkGate('批准'))) return;
+        if (items.length && checked().length < items.length && !(await confirmBox('批准', `最终批准标准还有 ${items.length - checked().length} 项未勾选，仍然批准？`, '批准'))) return;
+        const by = reviewer.value.trim() || operator(), sg = signsOf(sel), todo = rows.filter(d => !sg[d]);
+        if (!todo.length) return;
+        busyOn('归档中…');
+        let name = '';
+        try {
+          for (const d of todo) { sg[d] = {by, date: fmtDate()}; await writeSignRow(skuBy(sel.path) || sel, d, `${by} ${fmtDate().replace(/-/g, '/')}`); }
+          rec(online ? todo.join('、') + '批准' : '批准');  // 审核记录：每按一次记一笔，写哪个部门
+          if (SIGN_DEPTS.every(d => sg[d])) { name = await approveDraft(skuBy(sel.path) || sel, {by, comment: comment.value.trim()}); delete CF[sel.draft]; }
+          await saveData();
+        } finally { busyOff(); }
+        toast(name ? '已批准：' + name : `已记下${todo.join('、')}的批准`); goNext();
+      });
+      if (rows.length && rows.every(d => sg0[d])) b.disabled = true;  // 这个部门已经有人批过：整个部门都不能再按
+      return b;
+    })()];
   side.append(panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, st === '待审核' ? '检查清单' : '最终批准标准'), h('a', {class: 'path', 'data-path': clPath}, basename(clPath))),
     items.length ? cl : empty('没有读到检查清单'),
     h('div', {class: 'mform', style: 'margin-top:14px'},
@@ -4971,6 +4979,12 @@ async function writeSignRow(s, dept, val) {
   it.value = val;
   await saveFile(joinp(s.path, '00_PRODUCT_MASTER_DATA.md'), buildMaster(m), {note: `${dept}批准：${val || '（退回，清空）'}`});
   await afterChange(s.path);
+}
+// 主管批示页的横条：一个部门批了、另一个还没批时，写谁批了、还差谁
+function signBanner(s) {
+  const sg = (S.data.signs || {})[s.draft] || {}, done = SIGN_DEPTS.filter(d => sg[d]), left = SIGN_DEPTS.filter(d => !sg[d]);
+  if (!done.length || !left.length) return null;
+  return h('div', {class: 'sign-warn'}, h('i', null, '!'), h('span', null, done.map(d => `${d}已批准（${sg[d].by} ${sg[d].date.replace(/-/g, '/')}）`).join('、') + `，还差${left.join('、')}批准。`));
 }
 async function approveDraft(s, {by, comment}) {
   const d = parseCopy(await readText(s.draft));
