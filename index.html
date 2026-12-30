@@ -991,7 +991,8 @@ function wsRoomFlip(el){
   cv.addEventListener('mousemove',e=>{const i=hit(e);cv.classList.toggle('hot',i>=0);if(i!==HOV){HOV=i;draw()}});
   cv.addEventListener('mouseleave',()=>{cv.classList.remove('hot');if(HOV!==-1){HOV=-1;draw()}});
   cv.addEventListener('click',e=>{const i=hit(e);if(i<0)return;const t=IT[i];if(t.sku&&wsFindSku(t.sku))wsItemCard(t.sku);else wsThingCard(t,cv)}); // 系统里找不到这个 sku 的商品：跟一般物品一样开物品卡片
-  wsLoadItems().then(r=>{IT=r;draw()});
+  if(window.WS_IT_LAST){IT=WS_IT_LAST.r;draw()}
+  wsItKey().then(k=>{if(window.WS_IT_LAST&&WS_IT_LAST.k===k)return;return wsLoadItems().then(r=>{window.WS_IT_LAST={k,r};IT=r;draw()})}).catch(()=>wsLoadItems().then(r=>{IT=r;draw()}));
 }
 </script>
 <style id="ws-ptcur">.ws-pxs-ps,.ws-fb{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202L3%2021L8%2016.2L11.6%2023.4L14.9%2021.8L11.3%2014.8L18%2014.8Z%22%20fill%3D%22%23000%22%20stroke%3D%22%23fbf7f6%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22.0%2015.0L23.9%2019.5L28.7%2019.8L25.0%2023.0L26.1%2027.7L22.0%2025.1L17.9%2027.7L19.0%2023.0L15.3%2019.8L20.1%2019.5Z%22%20fill%3D%22%23f2b8cc%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M27%209L27.9%2011.1L30%2012L27.9%2012.9L27%2015L26.1%2012.9L24%2012L26.1%2011.1Z%22%20fill%3D%22%23fbf7f6%22%20stroke%3D%22%23000%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E") 3 2,pointer!important}</style><style id="ws-roomitems">
@@ -1020,6 +1021,7 @@ async function wsItemRows(){
     return rows}catch(e){}
   let t;try{t=await readText(WS_ITEMS_CSV)}catch(e){return[]}
   return String(t).replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')))}
+async function wsItKey(){const rows=await wsItemRows(),p=[String(ROOT&&ROOT.name),JSON.stringify(rows)];for(const r of rows){if(!r[0])continue;try{const f=await getFile(WS_ITEMS_DIR+'/'+r[0]);p.push(f.size+':'+f.lastModified)}catch(e){p.push('x')}}return p.join('|')}
 async function wsLoadItems(){
   const out=[];for(const r of await wsItemRows()){const x=Number(r[1]),y=Number(r[2]);if(!r[0]||!isFinite(x)||!isFinite(y))continue;out.push({file:r[0],x,y,sku:(r[3]||'').trim()})}
   const B=5,res=[];
