@@ -1218,6 +1218,7 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
 <style id="ck-gap">.ck2>.fmt>i{margin-right:6px}</style>
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
 <style id="sign-warn">.sign-warn{background:#9c555d;color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
+<style id="code-px">code{font-family:var(--ws-mono)}</style>
 </head>
 <body class="ws">
 <noscript>请启用 JavaScript。</noscript>
@@ -4171,7 +4172,7 @@ function checksView(r, opt = null) {
   }
   const groups = [['需修改', h => h.status === '需修改'], ['需依据（P1）', h => h.status === '需依据'], ['按条件使用（P2・P3）', h => h.status === '按条件使用'], ['已批准表达・成分名', h => /^已批准|成分名/.test(h.status)]];
   box.append(h('div', {class: 'sub-t'}, '规则库命中'));
-  if (!r.hits.length) box.append(h('div', {class: 'muted'}, '没有命中禁用词库、高风险表达库。'));
+  if (!r.hits.length) box.append(h('div', {class: 'muted sm'}, '没有命中禁用词库、高风险表达库。'));
   for (const [t, fn] of groups) {
     const hs = r.hits.filter(fn); if (!hs.length) continue;
     const nOn = cf ? hs.filter(x => cfAble(x) && cf[cfKey(x)]).length : 0;
