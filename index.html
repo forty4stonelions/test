@@ -6,10 +6,11 @@
 <title>CICIBELLA 文案管理系统（线上版测试）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:ital,wght@0,400;0,500;0,600;1,600&display=swap">
 <style id="font-wait">html.fw body{visibility:hidden}</style>
-<script>/* 字体不闪：Inter、Red Hat Mono 下载好才显示画面（最多等 3 秒） */(function(){var d=document.documentElement;d.classList.add('fw');var done=function(){d.classList.remove('fw')};setTimeout(done,3000);var go=function(){Promise.all(['400 16px "Red Hat Mono"','500 16px "Red Hat Mono"','400 16px Inter','500 16px Inter'].map(function(f){return document.fonts.load(f)})).then(done,done)};var l=document.querySelector('link[href*="fonts.googleapis.com/css2"]');if(!l||!document.fonts){done();return}if(l.sheet)go();else{l.addEventListener('load',go);l.addEventListener('error',done)}})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:ital,wght@0,400;0,500;0,600;1,600&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-monospaced-sc@5.3.1/index.css">
+<script>/* 字体不闪：像素字 Fusion Pixel、Inter、Red Hat Mono 都下载好才显示画面（最多等 10 秒） */(function(){var d=document.documentElement;d.classList.add('fw');var shown=false,done=function(){if(!shown){shown=true;d.classList.remove('fw')}};setTimeout(done,10000);if(!document.fonts){done();return}var ls=[].slice.call(document.querySelectorAll('link[rel=stylesheet][href*="fontsource"],link[rel=stylesheet][href*="fonts.googleapis.com/css2"]'));Promise.all(ls.map(function(l){return new Promise(function(r){if(l.sheet)r();else{l.addEventListener('load',r);l.addEventListener('error',r)}})})).then(function(){return Promise.all(['16px "Fusion Pixel 12px Monospaced SC"','400 16px "Red Hat Mono"','400 16px Inter'].map(function(f){return document.fonts.load(f,'中文Aa')}))}).then(done,done)})()</script>
 <style>
 :root{--bk:#111;--g9:#2b2b2b;--g7:#666;--g5:#999;--g3:#dacbcb;--g2:#e9dedd;--g1:#f3eceb;--g0:#f1e9e8;--wh:#fff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -3563,8 +3564,9 @@ PAGES.product = async (el, path) => {
   if (!s) { el.append(empty('找不到这个商品：' + path)); return; }
   const st = stOf(s);
     const img = h('div', {class: 'pv'});
-  for (const p of s.previews) if (await isFile(p)) img.append(h('img', {src: await objURL(p), onclick: () => filePopup(p)}));
-  if (!img.childNodes.length) img.append(h('div', {class: 'pv-none'}, '无预览图'));
+  (async () => { const ps = []; for (const p of s.previews) if (await isFile(p)) ps.push(p);
+    if (!ps.length) { img.append(h('div', {class: 'pv-none'}, '无预览图')); return; }
+    img.append(...ps.map(p => { const i = h('img', {onclick: () => filePopup(p)}); objURL(p).then(u => { i.src = u; }).catch(() => {}); return i; })); })();  // 不等图：整页先出来
   el.append(h('div', {class: 'crumb'}, h('a', {onclick: () => go('products')}, '商品管理'), ' / ', s.short));
   el.append(h('section', {class: 'panel prod-h'}, img,
     h('div', {class: 'prod-info'},
