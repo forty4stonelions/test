@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CICIBELLA 文案管理系统（线上版测试）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:ital,wght@0,400;0,500;0,600;1,600&display=swap">
+<style id="font-wait">html.fw body{visibility:hidden}</style>
+<script>/* 字体不闪：Inter、Red Hat Mono 下载好才显示画面（最多等 3 秒） */(function(){var d=document.documentElement;d.classList.add('fw');var done=function(){d.classList.remove('fw')};setTimeout(done,3000);var go=function(){Promise.all(['400 16px "Red Hat Mono"','500 16px "Red Hat Mono"','400 16px Inter','500 16px Inter'].map(function(f){return document.fonts.load(f)})).then(done,done)};var l=document.querySelector('link[href*="fonts.googleapis.com/css2"]');if(!l||!document.fonts){done();return}if(l.sheet)go();else{l.addEventListener('load',go);l.addEventListener('error',done)}})()</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-monospaced-sc@5.3.1/index.css">
 <style>
 :root{--bk:#111;--g9:#2b2b2b;--g7:#666;--g5:#999;--g3:#dacbcb;--g2:#e9dedd;--g1:#f3eceb;--g0:#f1e9e8;--wh:#fff}
@@ -1211,7 +1214,7 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     if(box&&!startIn&&locked!==box){unlock();box.style.overflowY='hidden';locked=box}
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
-<style id="sign-warn">.sign-warn{background:#f6dde4;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
+<style id="sign-warn">.sign-warn{background:#9c555d;color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
 </head>
 <body class="ws">
 <noscript>请启用 JavaScript。</noscript>
