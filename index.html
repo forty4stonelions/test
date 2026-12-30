@@ -1218,8 +1218,10 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
 <style id="st-cols">.tw:has(>table.st-t){container-type:inline-size}@container (min-width:1000px){table.st-t col:nth-child(2){width:16%!important}table.st-t col:nth-child(3){width:22%!important}table.st-t col:nth-child(4){width:20%!important}table.st-t col:nth-child(5){width:14%!important}}</style>
 <style id="ck-gap">.ck2>.fmt>i{margin-right:6px}</style>
+<style id="del-sku">.stickybar .del-sku{margin-left:auto;color:#cf222e!important}.stickybar .del-sku::before,.stickybar .del-sku::after{color:#cf222e!important}</style>
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
 <style id="sign-warn">.sign-warn{background:#9c555d;color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
+<style id="ws-t-pos">.toast.ws-t{right:2.78vw!important;bottom:2.78vw!important;width:22vw!important;height:22vw!important}.toast.ws-t path{stroke-width:1.15!important;stroke-linecap:round!important;stroke-dasharray:.1 2.3!important}.toast.ws-t .tc{padding:12vw 3vw 0!important;justify-content:space-between!important}.toast.ws-t .tband{flex:none!important;display:block!important;max-height:none!important}.toast.ws-t .tt,.toast.ws-t.long .tt{font-size:.833vw!important;line-height:1.32!important;letter-spacing:.03em!important;text-align:center}.toast.ws-t .ws-t-ok,.toast.ws-t .ws-t-ok *{font-size:.833vw!important;font-weight:600!important}</style>
 <style id="code-px">code{font-family:var(--ws-mono)}</style>
 </head>
 <body class="ws">
@@ -2408,7 +2410,7 @@ function toast(msg, ms = 2400) {
   for (const old of document.querySelectorAll('.toast.ws-t')) old.remove();
   const tt = h('p', {class: 'tt'}), ok = h('button', {type: 'button', class: 'btn ws-t-ok'}, 'OK');
   const t = h('div', {class: 'toast ws-t' + (msg.length > 22 ? ' long' : ''), role: 'status'}, h('div', {class: 'tc'}, h('div', {class: 'tband'}, tt), ok));
-  t.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M96 4 Q100 0 100 6 L100 94 Q100 100 94 100 L6 100 Q0 100 4 96 Z"/></svg>');
+  t.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M89.183 4.887C91.74 2.33 96.113 4.141 96.113 7.757V92.054C96.113 94.295 94.295 96.113 92.054 96.113H7.757C4.141 96.113 2.33 91.74 4.887 89.183L89.183 4.887Z"/></svg>');
   document.body.append(t);
   let i = 0; const type = () => { i++; tt.textContent = msg.slice(0, i); if (i < msg.length) setTimeout(type, 22); };
   type();
@@ -3917,8 +3919,8 @@ async function masterForm(el, sku) {
   };
   form.addEventListener('input', () => { S.dirty = true; });
   el.append(h('section', {class: 'panel'}, h('div', {class: 'panel-b'}, form)),
-    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : [btn('保存修改', () => save(false)), btn('删除商品', () => delSkuDialog(sku), 'ghost')],
-      h('button', {class: 'btn ghost', onclick: () => history.back()}, '取消')));
+    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : btn('保存修改', () => save(false)),
+      h('button', {class: 'btn ghost', onclick: () => history.back()}, '取消'), isNew ? null : btn('删除商品', () => delSkuDialog(sku), 'ghost del-sku')));
 }
 // 组合文件夹改名（2026-12-15）：复制到新名字 → 草稿、批准稿改成新编号 → 主档里的批准稿路径换新 → 删旧文件夹 → 系统记录、文件登记里的路径换新
 async function setRenamePlan(s, nf) {

@@ -806,7 +806,9 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
 <style id="st-cols">.tw:has(>table.st-t){container-type:inline-size}@container (min-width:1000px){table.st-t col:nth-child(2){width:16%!important}table.st-t col:nth-child(3){width:22%!important}table.st-t col:nth-child(4){width:20%!important}table.st-t col:nth-child(5){width:14%!important}}</style>
 <style id="ck-gap">.ck2>.fmt>i{margin-right:6px}</style>
+<style id="del-sku">.stickybar .del-sku{margin-left:auto;color:#cf222e!important}.stickybar .del-sku::before,.stickybar .del-sku::after{color:#cf222e!important}</style>
 <style id="sign-warn">.sign-warn{background:#fff8c5;border:1px solid rgba(212,167,44,.4);border-radius:6px;padding:10px 16px;margin:0 0 16px;display:flex;gap:10px;align-items:center;color:#1F2328}.sign-warn i{flex:none;width:16px;height:16px;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%239a6700' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/%3E%3C/svg%3E") no-repeat center/16px}html[data-theme=dark] .sign-warn{background:rgba(187,128,9,.15);border-color:rgba(187,128,9,.4);color:#e6edf3}html[data-theme=dark] .sign-warn i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23d29922' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/%3E%3C/svg%3E")}</style>
+<style id="del-sku-gh">.stickybar .del-sku{border-color:rgba(207,34,46,.4)!important}.stickybar .del-sku:hover{background:#cf222e!important;color:#fff!important;border-color:#cf222e!important}</style>
 </head>
 <body>
 <noscript>请启用 JavaScript。</noscript>
@@ -3313,8 +3315,8 @@ async function masterForm(el, sku) {
   };
   form.addEventListener('input', () => { S.dirty = true; });
   el.append(h('section', {class: 'panel'}, h('div', {class: 'panel-b'}, form)),
-    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : [btn('保存修改', () => save(false)), btn('删除商品', () => delSkuDialog(sku), 'ghost')],
-      h('button', {class: 'btn ghost', onclick: () => history.back()}, '取消')));
+    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : btn('保存修改', () => save(false)),
+      h('button', {class: 'btn ghost', onclick: () => history.back()}, '取消'), isNew ? null : btn('删除商品', () => delSkuDialog(sku), 'ghost del-sku')));
 }
 // 组合文件夹改名（2026-12-15）：复制到新名字 → 草稿、批准稿改成新编号 → 主档里的批准稿路径换新 → 删旧文件夹 → 系统记录、文件登记里的路径换新
 async function setRenamePlan(s, nf) {
