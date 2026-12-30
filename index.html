@@ -1213,6 +1213,8 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     if(now-last>400){unlock();startIn=!!box}last=now;
     if(box&&!startIn&&locked!==box){unlock();box.style.overflowY='hidden';locked=box}
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
+<style id="st-cols">.tw:has(>table.st-t){container-type:inline-size}@container (min-width:1000px){table.st-t col:nth-child(2){width:16%!important}table.st-t col:nth-child(3){width:22%!important}table.st-t col:nth-child(4){width:20%!important}table.st-t col:nth-child(5){width:14%!important}}</style>
+<style id="ck-gap">.ck2>.fmt>i{margin-right:6px}</style>
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
 <style id="sign-warn">.sign-warn{background:#9c555d;color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
 </head>
@@ -5285,7 +5287,7 @@ PAGES.requests = async (el, arg) => {
       tb.append(h('tr', null, h('td', {class: 'cb'}, cb), h('td', {class: 'nw'}, r.x.time), h('td', {class: 'nw'}, r.s ? h('a', {class: 'lk', onclick: () => go('product', r.p)}, r.s.short) : r.p),
         h('td', {class: 'nw'}, `${r.x.from} → ${r.x.to}`), h('td', {class: 'nw'}, r.x.by || ''), h('td', null, r.x.note || '')));
     }
-    stBox.append(h('div', {class: 'tw'}, h('table', {class: 't', style: 'table-layout:fixed'}, h('colgroup', null, ...['44px', '150px', '190px', '170px', '90px', 'auto'].map(w => h('col', {style: 'width:' + w}))), h('thead', null, h('tr', null, h('th', {class: 'cb'}, all), ...['时间', '商品', '变更', '操作人', '说明'].map(x => h('th', null, x)))), tb)));  // 固定列宽，翻页时宽度不变
+    stBox.append(h('div', {class: 'tw'}, h('table', {class: 't st-t', style: 'table-layout:fixed'}, h('colgroup', null, ...['44px', '150px', '190px', '170px', '90px', 'auto'].map(w => h('col', {style: 'width:' + w}))), h('thead', null, h('tr', null, h('th', {class: 'cb'}, all), ...['时间', '商品', '变更', '操作人', '说明'].map(x => h('th', null, x)))), tb)));  // 固定列宽，翻页时宽度不变
     return {tbody: tb, total: xs.length};
   });
   stBody.append(stBox, spg.bar);
