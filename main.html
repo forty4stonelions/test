@@ -2958,8 +2958,9 @@ PAGES.product = async (el, path) => {
   if (!s) { el.append(empty('找不到这个商品：' + path)); return; }
   const st = stOf(s);
   const img = h('div', {class: 'pv'});
-  for (const p of s.previews) if (await isFile(p)) img.append(h('img', {src: await objURL(p), onclick: () => filePopup(p)}));
-  if (!img.childNodes.length) img.append(h('div', {class: 'pv-none'}, '无预览图'));
+  (async () => { const ps = []; for (const p of s.previews) if (await isFile(p)) ps.push(p);
+    if (!ps.length) { img.append(h('div', {class: 'pv-none'}, '无预览图')); return; }
+    img.append(...ps.map(p => { const i = h('img', {onclick: () => filePopup(p)}); objURL(p).then(u => { i.src = u; }).catch(() => {}); return i; })); })();  // 不等图：整页先出来
   el.append(h('div', {class: 'crumb'}, h('a', {onclick: () => go('products')}, '商品管理'), ' / ', s.short));
   el.append(h('section', {class: 'panel prod-h'}, img,
     h('div', {class: 'prod-info'},
