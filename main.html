@@ -1977,7 +1977,7 @@ function h(tag, attrs, ...ch) {
 function showError(e) {
   console.error(e);
   let msg = (e && e.message) || String(e);
-  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) msg = '没有读写权限。请点右上角「重新连接」，并允许编辑。';
+  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) msg = '没有读写权限。请点右上角「登出」，并允许编辑。';
   if (e && e.name === 'NotFoundError') msg = '找不到文件或文件夹（可能已在其他地方被移动）。请点右上角「刷新」。';
   if (e && (e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' || e.name === 'InvalidModificationError')) msg = '文件无法写入：可能正在 Excel 等软件中打开。请先关闭该文件再保存。';
   modal({title: '出错了', body: `<p>${esc(msg)}</p>`});
@@ -2191,8 +2191,8 @@ function shell() {
   // 文件夹名称、刷新、重新连接收进小箭头，点了才跳出小窗
   const pop = h('div', {class: 'tpop'},
     h('div', {class: 'root', title: '资料库文件夹'}, ROOT ? ROOT.name : ''),
-    h('a', {onclick: act(async () => { pop.classList.remove('on'); await loadAll(); await render(); toast('已刷新'); }, '读取中…')}, '刷新'),
-    h('a', {onclick: () => { pop.classList.remove('on'); connectScreen(true); }}, '重新连接'));
+    h('a', {onclick: act(async () => { pop.classList.remove('on'); await loadAll(); await render(); toast('已刷新'); }, '读取中…')}, '手动刷新'),
+    h('a', {onclick: () => { pop.classList.remove('on'); wsLogout(); }}, '登出'));
   const arrow = h('button', {class: 'tarrow', title: '资料库', onclick: e => { e.stopPropagation(); pop.classList.toggle('on'); }}, '▾');
   pop.addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => pop.classList.remove('on'));
@@ -2310,6 +2310,11 @@ async function connectScreen(switching = false) {
       await useRoot(saved);
     }), ' ', h('button', {class: 'btn ghost', onclick: pick}, '选择其他文件夹'));
   } else box.append(h('button', {class: 'btn', onclick: pick}, '选择资料库文件夹'));
+}
+async function wsLogout() {  // 登出：清掉线上登入凭证和记住的资料库文件夹，回到选资料库的画面
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('cicibella-online-session|')) localStorage.removeItem(k); } catch (e) {}
+  try { await idbSet('root', null); } catch (e) {}
+  connectScreen(true);
 }
 async function boot() {
   try { OPERATOR = localStorage.getItem('cicibella.operator') || ''; } catch (e) {}
@@ -3013,7 +3018,7 @@ PAGES.product = async (el, path) => {
       }, 'ghost sm') : null),
       h('div', {class: 'sf-l'}, list.length ? list.map(p => h('a', {class: 'path', 'data-path': p}, p.slice(dp.length + 1))) : h('span', {class: 'muted'}, '（空）'))));
     }
-    for (const p of [...s.sharedDirs, ...s.components]) files.append(h('div', {class: 'sf'}, h('div', {class: 'sf-h'}, h('b', null, p.includes('_系列共用资料_') ? '系列共用资料' : '组合链接单品')), h('div', {class: 'sf-l'}, h('a', {class: 'path', 'data-path': p}, p))));
+    for (const p of [...s.sharedDirs, ...s.components]) files.append(h('div', {class: 'sf'}, h('div', {class: 'sf-h'}, h('b', null, p.includes('_系列共用资料_') ? (s.sharedDirs.length > 1 ? (basename(p).split('_系列共用资料_').pop() || basename(p)) : '系列共用资料') : ((S.skus.find(x => x.path === p) || {}).short || basename(p)))), h('div', {class: 'sf-l'}, h('a', {class: 'path', 'data-path': p}, p))));
   };
   await drawFiles();
   el.append(foldPanel(panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '文件'), h('a', {class: 'path', 'data-path': joinp(s.path, '05_PRODUCT_CHANGELOG.md')}, '05_PRODUCT_CHANGELOG.md')), files)));
@@ -3097,7 +3102,7 @@ async function masterForm(el, sku) {
         '带入时每行前面写的标签，预先放单品的商品简称。系统sku、JAN条码、完整成分表等从单品带入，不能编辑'));
     form.append(h('div', {class: 'sec-t'}, '基本'),
       row('品牌', brandSel), row('分类', catSel, '决定适用的文案规则：03_PRODUCT_RULES/00_共通规则.md ＋ 分类规则'),
-      row('商品简称', shortInp), row('文件夹名', folderInp, '放在 04_PRODUCT_DATABASE/品牌/分类/ 下'),
+      row('商品简称', shortInp), 
       row('系列', sharedSel, '同系列的商品共用卖点整理、商品图片和用词分配表；系列在「系列管理」建立'));
   }
   let compEdit = null, editPref = null, editShort = null, editTags = null;
@@ -4321,7 +4326,19 @@ async function queuePage(el, arg, page) {
         } finally { busyOff(); }
         toast(name ? '已批准：' + name : `已记下${todo.join('、')}的批准`); goNext();
       });
-      if (rows.length && rows.every(d => sg0[d])) b.disabled = true;  // 这个部门已经有人批过：整个部门都不能再按
+      if (rows.length && rows.every(d => sg0[d])) return btn('取消批准', async () => {  // 这个部门已经批准：按钮变成「取消批准」，只清掉这个部门的批准
+        const sg = signsOf(sel);
+        busyOn('处理中…');
+        try {
+          for (const d of rows) { delete sg[d]; await writeSignRow(skuBy(sel.path) || sel, d, '', `${d}取消批准`); }
+          rec(online ? rows.join('、') + '取消批准' : '取消批准');
+          const e = S.data.skus[sel.path] || (S.data.skus[sel.path] = {status: '待批示', log: []});  // 状态变更记录也记一笔（状态没变，照样写谁、什么时间取消）
+          (e.log = e.log || []).push({time: fmtTime(), from: e.status, to: e.status, by: operator(), note: rows.join('、') + '取消批准'});
+          await saveData();
+        }
+        finally { busyOff(); }
+        toast(`已取消${rows.join('、')}的批准`); await render();
+      });
       return b;
     })()];
   side.append(panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, st === '待审核' ? '检查清单' : '最终批准标准'), h('a', {class: 'path', 'data-path': clPath}, basename(clPath))),
@@ -4378,12 +4395,12 @@ async function pointMasterTo(s, p, hasAmz) {
 // 主管批示的两个部门：批准记在 S.data.signs［草稿路径］，名字和日期写进主档「审批」那一行
 const SIGN_DEPTS = ['开发部', '电商运营统筹'];
 const signsOf = s => { const all = S.data.signs || (S.data.signs = {}); return all[s.draft] || (all[s.draft] = {}); };
-async function writeSignRow(s, dept, val) {
+async function writeSignRow(s, dept, val, note) {
   const m = JSON.parse(JSON.stringify(s.master)), sec = m.sections.find(x => x.name === '审批');
   const it = sec && sec.items.find(x => x.label.startsWith(dept + '审批人'));
   if (!it || it.value === val) return;
   it.value = val;
-  await saveFile(joinp(s.path, '00_PRODUCT_MASTER_DATA.md'), buildMaster(m), {note: `${dept}批准：${val || '（退回，清空）'}`});
+  await saveFile(joinp(s.path, '00_PRODUCT_MASTER_DATA.md'), buildMaster(m), {note: note || `${dept}批准：${val || '（退回，清空）'}`});
   await afterChange(s.path);
 }
 // 主管批示页的横条：一个部门批了、另一个还没批时，写谁批了、还差谁
@@ -4731,6 +4748,7 @@ connectScreen = async function (...a) {
     EXT.hooks = {}; new Function('EXT', r.code)(EXT); await EXT.hooks.onlineStart();
   }, '连线中…')}, '线上数据库');
   const first = box.querySelector('.btn'); first ? box.insertBefore(go, first) : box.append(go);
+  if (!a[0]) { try { const s = JSON.parse(localStorage.getItem('cicibella-online-session|' + EXT.online.url + '|' + EXT.ver) || 'null'); if (s && s.token && new Date(s.expires) > new Date()) { EXT.resume = true; go.click(); } } catch (e) {} }  // 重新整理：12 小时内登入过、没按「登出」，直接回到线上系统
   for (const b of box.querySelectorAll('.btn')) if (b !== go) b.classList.add('ghost');  // 颜色跟着位置：最上面绿色，下面白色
   if (!('showDirectoryPicker' in window)) {  // 不能用本机文件夹：原本「请用 Chrome…」的说明换掉
     const p = h('p', null, '这个浏览器不能用本机文件夹，请按「线上数据库」。');
