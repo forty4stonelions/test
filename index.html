@@ -1222,6 +1222,7 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
 <style id="ws-tpop-room">.tright .tpop{padding-left:.5vw!important;padding-right:.5vw!important}</style>
 <style id="sign-warn">.sign-warn{background:#9c555d;color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;display:flex;gap:12px;align-items:center}.sign-warn i{flex:none;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;font-weight:600;line-height:1}</style>
 <style id="ws-t-pos">.toast.ws-t{right:1.3vw!important;bottom:1.3vw!important}.toast.ws-t path.f{fill:var(--ws-bg)!important;stroke:none!important}.toast.ws-t line.l{stroke:#000!important;stroke-width:.26vw!important;stroke-linecap:round!important;stroke-dasharray:0 .52vw!important;vector-effect:non-scaling-stroke}.stickybar .del-sku,.stickybar .del-sku::before,.stickybar .del-sku::after{color:#9c555d!important}</style>
+<style id="ws-t-noframe">.toast.ws-t.noframe{right:.97vw!important;bottom:.97vw!important}</style>
 <style id="code-px">code{font-family:var(--ws-mono)}</style>
 </head>
 <body class="ws">
@@ -2411,6 +2412,9 @@ function toast(msg, ms = 2400) {
   const tt = h('p', {class: 'tt'}), ok = h('button', {type: 'button', class: 'btn ws-t-ok'}, 'OK');
   const t = h('div', {class: 'toast ws-t' + (msg.length > 22 ? ' long' : ''), role: 'status'}, h('div', {class: 'tc'}, h('div', {class: 'tband'}, tt), ok));
   t.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M100 0 L100 100 L0 100 Z"/><line class="l" x1="100" y1="0" x2="0" y2="100"/></svg>');
+  { const W = innerWidth, H = innerHeight, near = W * .02;  // 画面右下角有没有外框的虚线（开场画面的两种外框都算）；没有（例如首页）：三条边自己画、放老位置
+    const has = [...document.querySelectorAll('.ws-tk-frame, .ws-tk-full, body *')].some(e => { if (e === t || t.contains(e)) return false; const c = getComputedStyle(e); if (c.borderRightStyle !== 'dotted' || c.borderBottomStyle !== 'dotted' || c.visibility === 'hidden' || +c.opacity < .05 || c.display === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 0 && W - r.right < near && H - r.bottom < near && r.right > W * .5; });
+    if (!has) { t.classList.add('noframe'); t.querySelector('svg').innerHTML = '<path d="M96 4 Q100 0 100 6 L100 94 Q100 100 94 100 L6 100 Q0 100 4 96 Z"/>'; } }
   document.body.append(t);
   let i = 0; const type = () => { i++; tt.textContent = msg.slice(0, i); if (i < msg.length) setTimeout(type, 22); };
   type();
