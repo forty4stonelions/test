@@ -2928,6 +2928,7 @@ async function connectScreen(switching = false) {
   } else box.append(h('button', {class: 'btn', onclick: pick}, '选择资料库文件夹'));
 }
 async function wsLogout() {  // 登出：清掉线上登入凭证和记住的资料库文件夹，回到选资料库的画面
+  try { if (window.CB_MOD_STOP) window.CB_MOD_STOP(); } catch (e) {}
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('cicibella-online-session|')) localStorage.removeItem(k); } catch (e) {}
   try { await idbSet('root', null); } catch (e) {}
   connectScreen(true);
@@ -3916,7 +3917,7 @@ async function masterForm(el, sku) {
   };
   form.addEventListener('input', () => { S.dirty = true; });
   el.append(h('section', {class: 'panel'}, h('div', {class: 'panel-b'}, form)),
-    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : btn('保存修改', () => save(false)),
+    h('div', {class: 'stickybar'}, isNew ? [btn('保存', () => save(false)), btn('保存并生成AI资料包', () => save(true), 'ghost')] : [btn('保存修改', () => save(false)), btn('删除商品', () => delSkuDialog(sku), 'ghost')],
       h('button', {class: 'btn ghost', onclick: () => history.back()}, '取消')));
 }
 // 组合文件夹改名（2026-12-15）：复制到新名字 → 草稿、批准稿改成新编号 → 主档里的批准稿路径换新 → 删旧文件夹 → 系统记录、文件登记里的路径换新
@@ -5148,6 +5149,74 @@ async function initSku(s) {
   await saveData();
   await afterChange(s.path);
   return {nLog, nHist};
+}
+// 删除商品（2026-12-31）：商品文件夹、已批准文案和旧版、文件登记、批准稿说明那一行、系统里的状态／审核／修正单／部门批准、退回案例、修正记录、旧版存档，全部永久删除
+// 是别的组合链接的单品时不能删（要先从那些组合链接拿掉）
+async function delSkuPlan(s) {
+  const P = await initPlan(s);
+  const sets = S.skus.filter(x => x !== s && (x.components || []).includes(s.path));
+  const ad = joinp(SYS.appr, s.brand), apPre = joinp(ad, s.prefix + '_COPY_');
+  const appr = (await isDir(ad)) ? (await listDir(ad)).filter(e => e.kind === 'file' && e.path.startsWith(apPre)).map(e => e.path) : [];
+  const own = p => P.own(p) || String(p).startsWith(apPre);
+  const logs = (await readLog()).filter(r => own(r['对象']));
+  const hist = [...new Set([P.histDir, ...logs.map(r => r['旧版存档']).filter(p => p && inHist(p))])];
+  const files = await walkFiles(s.path);
+  let regN = 0;
+  if (await isFile(REG)) regN = parseCSV(await readText(REG)).filter((r, i) => i > 0 && (String(r[0]).startsWith(s.path + '/') || String(r[0]).startsWith(apPre))).length;
+  return {P, sets, appr, apPre, own, logs, hist, files, regN};
+}
+async function delSku(s) {
+  const D = await delSkuPlan(s), P = D.P;
+  if (D.sets.length) throw new Error('这个商品是组合链接的单品，要先从这些组合链接拿掉：' + D.sets.map(x => x.short).join('、'));
+  await dropLogRows(r => D.own(r['对象']));
+  await purgeHistory(D.hist);
+  for (const p of [...P.reqFiles, ...P.cases]) if ((p.startsWith(SYS.reqDir + '/') || p.startsWith(SYS.returnCases + '/')) && (await isFile(p))) await removePath(p);
+  for (const p of D.appr) if (await isFile(p)) await removePath(p);
+  if (D.regN) {  // 文件登记表：删掉这个商品的那几行
+    const {text, bom} = await readTextInfo(REG), eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const rows = parseCSV(text).filter(r => r.length > 1 || r[0]);
+    await writeRaw(REG, (bom ? '\ufeff' : '') + rows.filter((r, i) => !(i > 0 && (String(r[0]).startsWith(s.path + '/') || String(r[0]).startsWith(D.apPre)))).map(csvLine).join(eol) + eol);
+  }
+  const rp = joinp(SYS.appr, 'README_仅存放批准稿.md');  // 批准稿说明：删掉这个商品那一行
+  if (await isFile(rp)) {
+    const re = new RegExp('`' + reEsc(s.brand + '/' + s.prefix) + '_COPY_[^`]*`'), t = await readText(rp), L = t.split('\n'), K = L.filter(l => !(/^\|/.test(l) && re.test(l)));
+    if (K.length !== L.length) await writeRaw(rp, K.join('\n'));
+  }
+  await removePath(s.path);
+  const ids = new Set(P.reqs.map(r => r.id));
+  S.data.requests = S.data.requests.filter(r => !ids.has(r.id));
+  S.data.reviews = S.data.reviews.filter(r => r.sku !== s.path);
+  for (const k of Object.keys(S.data.confirms || {})) if (k.startsWith(s.path + '/')) delete S.data.confirms[k];
+  for (const k of Object.keys(S.data.signs || {})) if (k.startsWith(s.path + '/')) delete S.data.signs[k];
+  delete S.data.skus[s.path];
+  await saveData();
+  await refreshSkus(); updateCounts();
+}
+async function delSkuDialog(s) {
+  const info = h('div', null, h('p', {class: 'muted sm'}, '计算中…')), inp = h('input', {type: 'text', placeholder: '输入「删除」'});
+  let D = null, okb = null;
+  const upd = () => { if (okb) okb.disabled = !(D && !D.sets.length && inp.value.trim() === '删除'); };
+  const tbl = rows => h('div', {class: 'tw confirm-list', style: 'max-height:none'}, h('table', {class: 't'}, h('tbody', null, rows.map(r => h('tr', null, r.map(c => h('td', null, c)))))));
+  const draw = async () => {
+    D = await delSkuPlan(s); info.innerHTML = '';
+    if (D.sets.length) { info.append(h('p', {class: 'warn'}, '这个商品是组合链接的单品，不能删除。请先从这些组合链接拿掉：' + D.sets.map(x => x.short).join('、'))); upd(); return; }
+    info.append(h('div', {class: 'sub-t', style: 'margin-top:14px'}, '永久删除'), tbl([
+      ['商品文件夹', `${D.files.length} 个文件`, s.path + '/'], ['已批准文案', `${D.appr.length} 个`, D.appr.map(basename).join('、')],
+      ['文件登记', `${D.regN} 行`, ''], ['状态变更', `${D.P.stLog.length} 条`, ''], ['审核记录', `${D.P.reviews.length} 条`, ''],
+      ['修正单', `${D.P.reqs.length} 张`, D.P.reqs.map(r => r.id).join('、')], ['审核退回案例', `${D.P.cases.length} 个`, ''],
+      ['修正记录', `${D.logs.length} 条`, ''], ['旧版存档', `${D.hist.length} 处`, '']]),
+      h('p', {class: 'warn'}, '删除后无法恢复。'));
+    upd();
+  };
+  inp.addEventListener('input', upd);
+  const body = h('div', null, h('p', null, `删除商品「${s.short}」（${oneline(s.code)}）？`), info, h('div', {class: 'lbl', style: 'margin-top:12px'}, '确认请输入「删除」：'), inp);
+  const ok = await modal({title: '删除商品', body, buttons: [{label: '取消', value: false, ghost: true}, {label: '删除商品', value: true, check: () => !!D && !D.sets.length && inp.value.trim() === '删除'}],
+    onOpen: b => { okb = b.parentNode.querySelector('.dlg-f .btn:last-child'); upd(); draw().catch(showError); }});
+  if (ok !== true || !D) return;
+  S.dirty = false;
+  busyOn('删除中…');
+  try { await delSku(s); } finally { busyOff(); }
+  toast('已删除商品：' + s.short); go('products');
 }
 async function initDialog(pre) {
   const sel = h('select', null, h('option', {value: ''}, '（选择商品）'), S.skus.map(s => h('option', {value: s.path, selected: !!pre && pre.path === s.path}, `${s.short}（${oneline(s.code)}）｜${stOf(s)}`)));
