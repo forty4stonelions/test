@@ -5371,7 +5371,7 @@ window.__catKick=()=>go(at(last));window.__catEmit=(n,p)=>{if(H[n])H[n]({payload
 const NS="http://www.w3.org/2000/svg",GA="#e3a1e3",GB="#ffbaa6",SCISSORS="读取资料库…";
 const M=["....3333....","....3333....","....1221....","....1221....","..11222211..",".1222222221.","122222222221","122222222221","122222222221","122222222221","122222222221",".1222222221.","..11111111.."],RMIN=4,RMAX=11;
 const mix=(a,b,t)=>{const q=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),x=q(a),y=q(b);return"#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
-let svg,cells=[],segs=[],raf=0,t0=0,p=0,phase="off",endT=0,endP=0;
+let svg,cells=[],segs=[],raf=0,t0=0,p=0,phase="off",endT=0,endP=0,ext=null,endRes=[],mute=false;
 function build(){svg=document.createElementNS(NS,"svg");svg.id="ws-pot";svg.setAttribute("viewBox","0 0 120 120");
 const mk=a=>{const e=document.createElementNS(NS,"rect");for(const n in a)e.setAttribute(n,a[n]);svg.appendChild(e);return e};
 M.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch===".")return;const e=mk({x:12+c*8,y:6+r*8,width:8,height:8,fill:ch==="1"?"#000":ch==="3"?"#f2b8cc":"#fbf7f6"});
@@ -5381,20 +5381,21 @@ let rows=0,doneT=0;const NR=RMAX-RMIN+1,TOTAL=RMAX-2+1;
 function draw(){
 cells.forEach(o=>{let on=(RMAX-o.r)<rows;let f=on?o.col:"#fbf7f6";if(on&&o.r===6&&o.c===2)f="#fff";o.e.setAttribute("fill",f)});
 segs.forEach((s,i)=>s.setAttribute("fill",i<Math.floor(p*10+.001)?mix(GA,GB,i/9):"#fbf7f6"))}
-function frame(now){const b=document.getElementById("busy");if(!b||!svg.isConnected||phase==="off"){raf=0;return}
-if(phase==="run"){p=.9*(1-Math.exp(-(now-t0)/2200));rows=Math.min(NR-1,Math.floor(p*NR))}
+function frame(now){const b=document.getElementById("busy");if(!b||!svg.isConnected||phase==="off"){if(phase!=="off"){phase="off";ext=null;endRes.splice(0).forEach(f=>f())}raf=0;return}
+if(phase==="run"){p=ext===null?.9*(1-Math.exp(-(now-t0)/2200)):Math.max(p,Math.min(.95,ext));rows=Math.min(NR-1,Math.floor(p*NR))}
 else{const e=(now-endT)/1000;rows=Math.min(TOTAL,Math.floor(endP*NR)+2*(1+Math.floor(e/.16)));
 if(rows<TOTAL)doneT=now;const d=(now-doneT)/1000;
 if(d>.25)b.style.opacity=Math.max(0,1-(d-.25)/.3).toFixed(2);
-if(d>=.55){phase="off";b.style.display="none";b.style.opacity="";b.classList.remove("ws-pot-end","ws-pot-on");raf=0;return}}
+if(d>=.55){phase="off";b.style.display="none";b.style.opacity="";b.classList.remove("ws-pot-end","ws-pot-on");raf=0;ext=null;endRes.splice(0).forEach(f=>f());return}}
 draw();raf=requestAnimationFrame(frame)}
-function start(msg){const b=document.getElementById("busy");if(!b)return;
+function start(msg){const b=document.getElementById("busy");if(!b)return;if(mute){b.style.display="none";return}
 if(msg===SCISSORS){b.classList.remove("ws-pot-on","ws-pot-end");b.style.opacity="";phase="off";return}
 if(!svg)build();{const r=window.devicePixelRatio||1,c=Math.round(10*r)/r;svg.style.width=svg.style.height=(15*c)+"px"}if(svg.parentNode!==b)b.appendChild(svg);
 b.classList.add("ws-pot-on");b.classList.remove("ws-pot-end");b.style.opacity="";
 if(phase!=="run"){if(phase==="off")p=0;t0=performance.now();if(p>0)t0+=2200*Math.log(1-Math.min(p,.89)/.9);phase="run"}
 draw();if(!raf)raf=requestAnimationFrame(frame)}
 const on0=window.busyOn,off0=window.busyOff;
+window.wsPot={reset(){phase="off";p=0;rows=0;ext=null;endRes.splice(0).forEach(f=>f())},prog(v){ext=v},done(){return phase==="off"?Promise.resolve():new Promise(r=>endRes.push(r))},mute(v){mute=!!v}};
 window.busyOn=busyOn=function(m){on0(m);start(m||"处理中…")};
 window.busyOff=busyOff=function(){off0();const b=document.getElementById("busy");
 if(b&&b.style.display==="none"&&phase==="run"&&b.classList.contains("ws-pot-on")){b.style.display="flex";b.classList.add("ws-pot-end");endP=p;endT=performance.now();phase="end";if(!raf)raf=requestAnimationFrame(frame)}
