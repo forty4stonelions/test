@@ -41,6 +41,10 @@ html.mob .perm-login .pl-row{margin-left:1.4vw!important;margin-right:6px!import
 html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-top:5.4vw!important}
 html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-bottom:5.4vw!important}
 html.mob .perm-login .pl-gap ~ .btn ~ .btn{display:none!important}
+/* 账号、密码输入框跟登入钮一样高（登入钮＝字高 6.72vw＋上下 4.4vw） */
+html.mob .perm-login .pl-row input{height:11.12vw!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+/* 正在输入账号密码（键盘开着）：整组往上放，键盘不用推画面，密码栏和登入钮不会被挡 */
+html.mob.mb-kb .ws-pxs{justify-content:flex-start!important;padding-top:16vw!important;box-sizing:border-box!important}
 /* 手机不放：虚线票、光标小动物和脚印 */
 html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
 html.mob,html.mob body{background:#e3d3d3!important}
@@ -559,7 +563,7 @@ const mbApply = async () => {
   if (want === MB_ON || mbBusy) return;
   try { if (S && S.dirty) return; } catch (e) {}  // 有还没保存的修改：先不切，保存或离开那一页之后再切
   mbBusy = true; MB_ON = want;
-  const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open');
+  const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open', 'mb-kb');
   for (const t of document.querySelectorAll('.mb-toast')) t.remove();
   try {
     if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
@@ -570,6 +574,22 @@ const mbApply = async () => {
   mbBusy = false;
   if (MB_MQ.matches !== MB_ON) mbApply();
 };
+/* ———————————————— 登入画面的键盘：输入时整组放上面；键盘收起来把页面位置归零（iPhone 键盘推过画面后，看到的按钮和点得到的位置会错开） */
+let mbKbT = 0, mbTouchIn = 0, mbTouchInp = 0;
+const mbInLogin = e => !!(e && e.closest && e.closest('.perm-login'));
+const mbZero = () => { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {} };
+document.addEventListener('touchstart', e => { if (MB_ON && mbInLogin(e.target)) { mbTouchIn = Date.now(); if (e.target.matches('input')) mbTouchInp = mbTouchIn; } }, {passive: true, capture: true});
+document.addEventListener('focusin', e => { if (!MB_ON || !mbInLogin(e.target) || !e.target.matches('input')) return; if (Date.now() - mbTouchInp > 1500 && !document.documentElement.classList.contains('mb-kb')) return;  /* 登入框一打开自动选中账号栏时键盘还没出来：不移位；手指点了输入框才移 */ clearTimeout(mbKbT); document.documentElement.classList.add('mb-kb'); });
+document.addEventListener('click', e => { if (MB_ON && mbInLogin(e.target) && e.target.matches('input')) { clearTimeout(mbKbT); document.documentElement.classList.add('mb-kb'); } }, true);  // 账号栏本来就选中时，点它不会再有「选中」事件，所以点击也算
+document.addEventListener('focusout', e => {
+  if (!MB_ON || !mbInLogin(e.target)) return;
+  clearTimeout(mbKbT);
+  mbKbT = setTimeout(function chk() {
+    if (mbInLogin(document.activeElement) && document.activeElement.matches('input')) return;  // 换到另一个输入框：不动
+    if (Date.now() - mbTouchIn < 700) { mbZero(); mbKbT = setTimeout(chk, 700); return; }  // 手指正点在登入框里（例如点登入）：先别移位，免得按钮从手指底下跑掉
+    document.documentElement.classList.remove('mb-kb'); mbZero(); setTimeout(mbZero, 300);
+  }, 120);
+});
 if (MB_MQ.addEventListener) MB_MQ.addEventListener('change', mbApply); else MB_MQ.addListener(mbApply);
 window.addEventListener('hashchange', () => { if (MB_ON) { const m = document.querySelector('#main'); if (m) m.scrollTop = 0; } mbApply(); });
 mbApply();
