@@ -785,7 +785,7 @@ function mbDrawMenu() {
     arw.onclick = e => { e.stopPropagation(); open = !open; show(); };
     row.append(arw); ul.append(...rows); show();
   }
-  dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, 'CICIBELLA'), x), opc, ul, ...(ft.children.length ? [ft] : []));
+  dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, '文案生成系统'), x), opc, ul, ...(ft.children.length ? [ft] : []));
 }
 
 /* ———————————————— 首页 */
