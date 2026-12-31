@@ -128,13 +128,17 @@ html.mob .mask{padding:24px 14px!important;align-items:center!important}
 html.mob .mask .dlg,html.mob .mask .dlg.wide{width:100%!important;max-width:420px!important;max-height:80vh!important;display:flex!important;flex-direction:column!important}
 html.mob .mask .dlg-h,html.mob .mask .dlg-f{flex:none!important}
 html.mob .mask .dlg-b{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:14px 16px!important}
-/* 商品卡片：上下排，跟没有 sku 的物品卡片一样：上面缩图、下面名字，再下面才是资讯 */
-html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:stretch!important;gap:18px!important}
-html.mob .ws-ic.ws-g .ws-g-left{width:auto!important;align-self:center!important}
+/* 弹窗下面的按钮：手机游戏那种大按钮，横着占满一整条，高 48px；两颗就一左一右各占一半 */
+html.mob .mask .dlg-f,html.mob .ws-rc .dlg-f{display:flex!important;gap:10px!important;padding:10px 16px 16px!important}
+html.mob .ws-rc .dlg-f{padding:14px 0 0!important}
+html.mob .mask .dlg-f .btn,html.mob .ws-rc .dlg-f .btn{flex:1 1 0!important;min-width:0!important;height:48px!important;min-height:48px!important;line-height:48px!important;padding:0 26px!important;font-size:16px!important;text-align:center!important;justify-content:center!important;white-space:nowrap!important}
+/* 商品卡片：手机上用没有 sku 的物品卡片那个版本——上面缩图、下面丝带上的商品名，资讯不放 */
+html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:center!important;gap:0!important}
+html.mob .ws-ic.ws-g .ws-g-left{width:auto!important}
 html.mob .ws-ic.ws-g .ws-ic-cv{width:150px!important;height:150px!important}
 html.mob .ws-ic.ws-g .ws-ic-none{font-size:12px!important}
 html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important}
-html.mob .ws-ic.ws-g .ws-ic-core{max-height:none!important;overflow:visible!important}
+html.mob .ws-ic.ws-g .ws-g-right{display:none!important}
 /* 提示：小弹窗 */
 .mb-toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:2147483600;width:max-content;max-width:82vw;background:#fbf7f6;color:#000;border:2px solid #000;border-radius:14px;padding:12px 18px;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:center;word-break:break-all;box-sizing:border-box}
 /* 侧边菜单 */
