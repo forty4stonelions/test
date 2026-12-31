@@ -179,6 +179,15 @@ toast = function (msg, ms = 2400) {
   setTimeout(close, Math.max(ms, 2400));
 };
 
+/* ———————————————— 商品卡片（手机）：跟没有 sku 的物品卡片一样放——房间里那个物件自己的图，下面丝带写商品简称 */
+function mbItemCard(t, sku) {
+  const svgEl = (cls, html) => { const e = h('span', {class: cls}); e.innerHTML = html; return e; };
+  const slot = h('div', {class: 'ws-g-slot'}, t.u ? h('img', {src: t.u, class: 'ws-ic-cv', alt: ''}) : h('div', {class: 'ws-ic-cv ws-ic-none'}, '（无图片）'), ...['tl', 'tr', 'bl', 'br'].map(k => svgEl('ws-g-cn ' + k, WS_G_CN)));
+  const left = h('div', {class: 'ws-g-left'}, slot, h('div', {class: 'ws-g-rib'}, svgEl('ws-g-tl', WS_G_TL), svgEl('ws-g-tr', WS_G_TR), h('span', null, oneline(sku.short || '').trim())));
+  let cl = null;
+  modal({title: '商品卡片', body: h('div', {class: 'ws-ic ws-g'}, left), wide: true, onOpen: (b, close) => { wsIcNoX(b); cl = close; WS_IC_OPEN.add(close); }}).then(() => { WS_IC_OPEN.delete(cl); });
+}
+
 /* ———————————————— 小工具 */
 const mbEl = (tag, cls, ...ch) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const c of ch) if (c != null) e.append(c); return e; };
 const mbRole = () => { try { const s = JSON.parse(localStorage.getItem('cicibella-online-session|' + EXT.online.url + '|' + EXT.ver) || 'null'); return (s && s.role && s.role.name) || ''; } catch (e) { return ''; } };
@@ -263,7 +272,7 @@ PAGES.home = async el => {
     const r = cv.getBoundingClientRect(); if (!r.width) return;
     const k = cv.width / r.width, ix = ((e.clientX - r.left) * k - GEO.x0) / GEO.u, iy = ((e.clientY - r.top) * k - GEO.y0) / GEO.u;
     for (let i = IT.length - 1; i >= 0; i--) { const t = IT[i], x = Math.floor(ix - t.x), y = Math.floor(iy - t.y);
-      if (x >= 0 && y >= 0 && x < t.img.width && y < t.img.height && t.a && t.a[y * t.img.width + x] > 128) { if (t.sku && wsFindSku(t.sku)) wsItemCard(t.sku); else wsThingCard(t, cv); return; } }
+      if (x >= 0 && y >= 0 && x < t.img.width && y < t.img.height && t.a && t.a[y * t.img.width + x] > 128) { const sk = t.sku && wsFindSku(t.sku); if (sk) mbItemCard(t, sk); else wsThingCard(t, cv); return; } }
   });
   fb.onclick = e => { e.stopPropagation(); s0.classList.remove('flip'); };
   s0.append(room, flip);
