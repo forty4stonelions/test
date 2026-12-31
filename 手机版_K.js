@@ -519,6 +519,67 @@ html.mob .mb-rqp .mb-btm .btn:disabled{opacity:.45}
 html.mob section.panel.mb-rqp .fit-b.mb-src{display:none!important}
 html.mob section.panel.mb-rqp .tw{display:none!important}
 html.mob .mb-rqp .empty{font-size:13px;color:#535353;text-align:center;padding:40px 0}
+/* —— 档案总览（手机）—— */
+html.mob .phead.mb-rvh .mb-pa{font-size:13px;cursor:pointer;white-space:nowrap}
+html.mob .phead.mb-rvh .mb-pa.done,html.mob .mb-flc .mb-pa.done{color:var(--berry,#9c555d)}
+html.mob .phead.mb-flh{display:none!important}
+html.mob #main > .mb-flc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:22px 20px 0;font-size:12px;background:#fbf7f6}
+html.mob #main > .mb-flc .mb-cr{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+html.mob #main > .mb-flc .mb-cr u{text-decoration:underline;text-underline-offset:3px}
+html.mob #main > .mb-flc .mb-pa{font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
+html.mob #main > .mb-pacts.mb-fla{justify-content:flex-start;gap:14px}
+html.mob #main > .mb-pacts.mb-fla.mb-5{justify-content:space-between;gap:0;padding-left:16px;padding-right:16px;font-size:11px}
+html.mob #main > .mb-pacts.mb-fla.mb-t{background:transparent;padding:0 12px 12px}
+html.mob .split.mb-fl{display:block!important}
+html.mob .split.mb-fl > .tree{display:block!important;position:static!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fbf7f6!important;margin:0!important;min-height:calc(100dvh - 97px)}
+html.mob .split.mb-fl > .viewer{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fbf7f6!important;min-height:calc(100dvh - 86px)}
+html.mob .split.mb-fl.mb-file > .tree{display:none!important}
+html.mob .split.mb-fl.mb-tree > .viewer{display:none!important}
+/* 搜索、当前文件夹 */
+html.mob .split.mb-fl .tree-h{padding:14px 16px 0!important;border:0!important}
+html.mob .split.mb-fl .tree-h input{display:block;width:100%!important;box-sizing:border-box!important;margin:0!important;appearance:none;-webkit-appearance:none;border:0!important;border-radius:12px!important;padding:8px 12px!important;height:auto!important;font:inherit;font-size:13px!important;color:#000;background:#f1e9e8!important;box-shadow:none!important}
+html.mob .split.mb-fl .tree-tools{display:block!important;padding:10px 18px 6px!important;border:0!important}
+html.mob .split.mb-fl .tree-tools .btn,html.mob .split.mb-fl .tree-tools .cur{display:none!important}
+html.mob .split.mb-fl .tree-tools .mb-cur{font-size:11px;color:#535353;opacity:.75;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 清单：一行够手指点 */
+html.mob .split.mb-fl .tree-list{overflow:visible!important;padding:0 8px 24px!important}
+html.mob .split.mb-fl .node{padding:11px 12px 11px calc(12px + var(--d,0) * 16px)!important;font-size:14px!important;line-height:1.5}
+html.mob .split.mb-fl .node .tw-i{width:16px}
+html.mob .split.mb-fl .node.flat{padding:9px 12px!important}
+/* 打开的文件 */
+html.mob .split.mb-fl > .viewer .fv-h{padding:16px 20px 10px!important}
+html.mob .split.mb-fl > .viewer .fv-path{display:none!important}
+html.mob .split.mb-fl > .viewer .mb-fname{font-size:15px;font-weight:600;line-height:1.5;word-break:break-all}
+html.mob .split.mb-fl > .viewer .fv-meta{margin-top:2px}
+html.mob .split.mb-fl > .viewer .fv-acts{padding:0 20px!important;border-bottom:1px solid #e3d3d3!important;gap:0!important}
+html.mob .split.mb-fl > .viewer .fv-acts > .btn{display:none!important}
+html.mob .split.mb-fl > .viewer .fv-acts > :not(.btn){margin:0 0 10px}
+html.mob .split.mb-fl > .viewer .fv-b{padding:16px 20px 32px!important;overflow-x:auto}
+html.mob .split.mb-fl > .viewer .fv-b img{max-width:100%;height:auto}
+html.mob .split.mb-fl > .viewer .fv-b .md h1{font-size:18px!important;line-height:1.5}
+html.mob .split.mb-fl > .viewer .fv-b a.path code{word-break:break-all;white-space:normal}
+html.mob .split.mb-fl .node.on .tw-i{color:#535353!important}
+/* 文件内容：每个小节一个带标签的框（跟人工审核页的框同一种） */
+html.mob .split.mb-fl > .viewer .fv-b{padding:16px 16px 36px!important}
+html.mob .split.mb-fl > .viewer .fv-b .md{font-size:13px!important;line-height:1.7!important}
+html.mob .split.mb-fl > .viewer .fv-b .md > h1{margin:0 4px 8px!important}
+html.mob .split.mb-fl > .viewer .fv-b .md > p{margin:6px 4px!important;color:#535353}
+html.mob .split.mb-fl > .viewer .md .ws-win{display:block!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;margin:26px 6px 0 2px!important;padding:22px 14px 12px!important}
+html.mob .split.mb-fl > .viewer .md .ws-win > .ws-win-t + *{margin-top:0!important}
+html.mob .split.mb-fl > .viewer .md .ws-win > :last-child{margin-bottom:0!important}
+html.mob .split.mb-fl > .viewer .md .ws-win h3{font-size:13px!important;margin:16px 0 6px!important}
+html.mob .split.mb-fl > .viewer .md .ws-win ul,html.mob .split.mb-fl > .viewer .md .ws-win ol{margin:6px 0 6px 18px!important}
+html.mob .split.mb-fl > .viewer .md .ws-win li{margin:4px 0!important}
+html.mob .split.mb-fl > .viewer .md table{display:block;max-width:100%;overflow-x:auto;font-size:12px!important;min-width:0!important}
+html.mob .split.mb-fl > .viewer .md pre{font-size:12px!important}
+/* 打开文件时：最上面（档案总览 / 文件夹、档名、大小日期）跟顶栏同一个底色，下面内容才是浅色那一块 */
+html.mob #main > .mb-flc{background:transparent!important;padding:10px 12px 0!important}
+html.mob #main > .mb-pacts.mb-fla{background:transparent!important;padding:12px 12px 0!important}
+html.mob #main > .mb-pacts.mb-fla.mb-t{padding:0 12px 12px!important}
+html.mob .split.mb-fl > .viewer{background:transparent!important;min-height:0!important}
+html.mob .split.mb-fl > .viewer .fv-h{padding:12px 12px 12px!important}
+html.mob .split.mb-fl > .viewer .fv-acts{border-bottom:0!important;padding:0 12px!important}
+html.mob .split.mb-fl > .viewer .fv-b{background:#fbf7f6;min-height:calc(100dvh - 150px);box-sizing:border-box}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -1176,16 +1237,68 @@ function mbReqFix() {
     mbBtmProxy(sec, hd.querySelector('.btn'));
   });
 }
-function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); }
+/* ———————————————— 档案总览：清单一整块；点文件换成文件内容；按钮按「{ 管理文件夹 }／{ 管理文件 }」才出现一排 */
+let mbFOpen = false, mbFKey = '';
+function mbFilesFix() {
+  if (!MB_ON) return;
+  let page = ''; try { page = route().page; } catch (e) {}
+  if (page !== 'files') return;
+  const main = document.querySelector('#main'), ph = main && main.querySelector(':scope > .phead'), split = main && main.querySelector(':scope > .split');
+  if (!ph || !split) return;
+  const tree = split.querySelector(':scope > .tree'), viewer = split.querySelector(':scope > .viewer'), h1 = ph.querySelector('h1'); if (!tree || !viewer || !h1) return;
+  const bn = p => p.replace(/\/+$/, '').split('/').pop();
+  let path = ''; try { path = decodeURIComponent(location.hash.replace(/^#\/[^/]+\/?/, '')); } catch (e) {}
+  const isFile = !!path && !S._treeIsDir && !!viewer.querySelector('.fv-h');
+  const k = (isFile ? 'f:' : 't:') + path; if (k !== mbFKey) { mbFKey = k; mbFOpen = false; }
+  ph.classList.add('mb-rvh'); ph.classList.toggle('mb-flh', isFile); split.classList.add('mb-fl'); split.classList.toggle('mb-file', isFile); split.classList.toggle('mb-tree', !isFile);
+  // 按钮：按的是原本那一颗；不显示的不画，变灰的画出来但按不了
+  const btns = [...(isFile ? viewer.querySelectorAll('.fv-acts > .btn') : tree.querySelectorAll('.tree-tools > .btn'))].filter(b => b.style.display !== 'none' && !b.classList.contains('perm-hide'));
+  let cr = main.querySelector(':scope > .mb-flc');
+  if (isFile) {  // 左上「档案总览 / 文件夹名」，点了回清单
+    if (!cr) { cr = mbEl('div', 'mb-flc', mbEl('span', 'mb-cr')); ph.after(cr); }
+    const c = cr.querySelector('.mb-cr'), dir = path.includes('/') ? path.replace(/\/[^/]*$/, '') : '', title = h1.textContent.trim(), sig = title + ' / ' + (dir ? bn(dir) : '');
+    if (c.dataset.sig !== sig) { c.dataset.sig = sig; const u = document.createElement('u'); u.textContent = title; c.replaceChildren(u, dir ? ' / ' + bn(dir) : ''); }
+    c.onclick = () => { S._treeIsDir = true; go(page, dir); };
+  } else if (cr) { cr.remove(); cr = null; }
+  const host = isFile ? cr : ph; for (const o of main.querySelectorAll('.mb-pa')) if (o.parentElement !== host) o.remove();
+  let tg = host.querySelector(':scope > .mb-pa');
+  if (!btns.length) { if (tg) tg.remove(); }
+  else {
+    if (!tg) { tg = mbEl('span', 'mb-pa'); host.append(tg); }
+    const t = mbFOpen ? '{ 完成 }' : isFile ? '{ 管理文件 }' : '{ 管理文件夹 }'; if (tg.textContent !== t) tg.textContent = t;
+    tg.classList.toggle('done', mbFOpen); tg.onclick = () => { mbFOpen = !mbFOpen; mbFixNow(); };
+  }
+  let row = main.querySelector(':scope > .mb-pacts');
+  if (!mbFOpen || !btns.length) { if (row) row.remove(); }
+  else {
+    if (!row) row = mbEl('div', 'mb-pacts mb-fla'); if (host.nextElementSibling !== row) host.after(row);
+    row.classList.toggle('mb-t', !isFile); row.classList.toggle('mb-5', btns.length >= 5);
+    const sig = btns.map(b => b.textContent.trim() + (mbGrayEl(b) ? ':g' : '')).join('|');
+    if (row.dataset.sig !== sig || row._btns !== btns[0]) { row.dataset.sig = sig; row._btns = btns[0]; row.replaceChildren(...btns.map(b => { const off = mbGrayEl(b), sp = mbEl('span', off ? 'mb-off' : null, '{ ' + b.textContent.trim() + ' }'); if (!off) sp.onclick = () => b.click(); return sp; })); }
+  }
+  // 当前文件夹：只写文件夹名，不写整串路径
+  const cur = tree.querySelector('.tree-tools .cur');
+  if (cur) { let m = tree.querySelector('.tree-tools .mb-cur'); if (!m) { m = mbEl('div', 'mb-cur'); cur.after(m); } const t = cur.textContent.replace(/：(.*)$/, (a, p) => '：' + bn(p)); if (m.textContent !== t) m.textContent = t; }
+  // 文件内容：每个小节（小标题＋后面的内容）放进带标签的框
+  const md = viewer.querySelector('.fv-b .md');
+  if (md && !md.dataset.mb) {
+    md.dataset.mb = '1'; const lv = md.querySelector(':scope > h2') ? 'H2' : md.querySelector(':scope > h3') ? 'H3' : '';
+    if (lv) { let w = null; for (const el of [...md.children]) { if (el.tagName === lv) { w = mbEl('div', 'ws-win', mbEl('div', 'ws-win-t', el.textContent.trim())); el.before(w); el.remove(); continue; } if (el.tagName === 'H1') { w = null; continue; } if (w) w.append(el); } }
+  }
+  // 打开的文件：只写档名
+  const fp = viewer.querySelector('.fv-h .fv-path');
+  if (fp) { let n = viewer.querySelector('.fv-h .mb-fname'); if (!n) { n = mbEl('div', 'mb-fname'); fp.after(n); } const t = bn(fp.textContent.trim()); if (n.textContent !== t) n.textContent = t; }
+}
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (page === 'files') mbFilesFix(); }
 let mbObs = null;
 const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
 // 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
 const mbProductSoon = () => { if (mbPT) return; mbPT = requestAnimationFrame(() => { mbPT = 0; mbFixNow(); }); };
-for (const pgName of ['review', 'approve', 'requests']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
+for (const pgName of ['review', 'approve', 'requests', 'files']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
 const mbProd1 = PAGES.product;
 PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; };
 // 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
-mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve|requests)/.test(location.hash)) mbProductSoon(); });
+mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve|requests|files)/.test(location.hash)) mbProductSoon(); });
 mbObs.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
