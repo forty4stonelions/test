@@ -21,6 +21,11 @@ html.mob .ws-pxs .ws-c-main{width:86vw!important}
 html.mob .ws-pxs .ws-c-big{padding:3.6vw 4.2vw!important}
 html.mob .ws-pxs .ws-c-big p{font-size:3.9vw!important}
 html.mob .ws-pxs-st{transform:scale(1.5)}
+/* 登入画面：账号、密码两栏放大（登入、选择其他文件夹、黑色说明框不动） */
+html.mob .perm-login .pl-row{grid-template-columns:auto 1fr!important;gap:3vw!important;margin-bottom:3.6vw!important}
+html.mob .perm-login .pl-row label{font-size:4.2vw!important}
+html.mob .perm-login .pl-row input{font-size:4.2vw!important;padding:2vw 2.5vw!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html.mob .perm-login .pl-gap{height:1.6vw!important}
 /* 手机不放：虚线票、光标小动物和脚印 */
 html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
 html.mob,html.mob body{background:#e3d3d3!important}
@@ -29,7 +34,8 @@ html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
 .mb,.mb *,.mb-top,.mb-top *,.mb-dw,.mb-dw *{box-sizing:border-box}
 .mb,.mb-top,.mb-dw{--bg:#e3d3d3;--box:#f1e9e8;--card:#fbf7f6;--acc:#f2b8cc;--tx:#535353;--berry:#9c555d;color:#000;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;letter-spacing:.02em;line-height:1.4;text-align:left}
-.mb-top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.mb-top{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.mb-top-sp{height:47px}
 .mb-top .mb-menu{font-size:20px;width:28px;cursor:pointer;line-height:1}
 .mb-top b{flex:1;text-align:center;letter-spacing:.3em;font-size:16px;font-weight:400}
 .mb-top .mb-op{font-size:11px;border-radius:12px;padding:2px 8px;background:var(--card);white-space:nowrap}
@@ -91,7 +97,8 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-ph .mb-a.done{color:var(--berry)}
 .mb-flt{display:flex;gap:8px;margin:0 10px 8px}
 .mb-flt select{flex:1;min-width:0;width:auto;appearance:none;-webkit-appearance:none;border:0;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 10px center;border-radius:12px;padding:8px 22px 8px 10px;font:inherit;font-size:12px;color:#000;height:auto;margin:0;outline:none;box-shadow:none}
-.mb-srch{display:block;width:calc(100% - 20px);margin:0 10px 8px;border:0;background:var(--card);border-radius:18px;padding:9px 14px;font:inherit;font-size:13px;color:#000;outline:none;height:auto;box-shadow:none;-webkit-appearance:none}
+.mb-srch-w{margin:0 10px 8px}
+.mb-srch{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:0!important;border:0;background:var(--card);border-radius:18px;padding:9px 14px;font:inherit;font-size:13px;color:#000;outline:none;height:auto;box-shadow:none;-webkit-appearance:none}
 .mb-srch::placeholder{color:#999}
 .mb-acts{display:flex;justify-content:space-between;margin:2px 12px 10px;font-size:11.5px;white-space:nowrap}
 .mb-acts span{cursor:pointer}
@@ -159,7 +166,9 @@ shell = function () {
   const open = on => document.documentElement.classList.toggle('mb-open', on);
   menu.onclick = () => { mbDrawMenu(); open(true); };
   ov.onclick = () => open(false);
-  document.body.prepend(top);
+  const sp = mbEl('div', 'mb-top-sp');  // 菜单钉在最上面，下面让出它的高度
+  document.body.prepend(top, sp);
+  const fit = () => { if (top.offsetHeight) sp.style.height = top.offsetHeight + 'px'; }; fit(); requestAnimationFrame(fit);
   document.body.append(ov, dw);
   return r;
 };
@@ -352,7 +361,7 @@ PAGES.products = async el => {
   catSel.onchange = () => { fillTypes(); f.page = 1; draw(); };
   typeSel.onchange = stSel.onchange = () => { f.page = 1; draw(); };
   q.addEventListener('input', () => { f.page = 1; draw(); });
-  el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), mg), mbEl('div', 'mb-flt', catSel, typeSel, stSel), q, acts, mbEl('div', 'mb-lower', grid, pg)));
+  el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), mg), mbEl('div', 'mb-flt', catSel, typeSel, stSel), mbEl('div', 'mb-srch-w', q), acts, mbEl('div', 'mb-lower', grid, pg)));
   draw();
 };
 }
