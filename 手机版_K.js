@@ -179,6 +179,16 @@ toast = function (msg, ms = 2400) {
   setTimeout(close, Math.max(ms, 2400));
 };
 
+/* ———————————————— 物品卡片（手机，没有 sku 的物件）：跟商品卡片同一个弹窗、同样大小——上面图、下面丝带写名字、最下面关闭 */
+function mbThingCard(t) {
+  const name = String(t.file || '').replace(/\.[^.]+$/, '');
+  const svgEl = (cls, html) => { const e = h('span', {class: cls}); e.innerHTML = html; return e; };
+  const slot = h('div', {class: 'ws-g-slot'}, t.u ? h('img', {src: t.u, class: 'ws-ic-cv', alt: ''}) : h('div', {class: 'ws-ic-cv ws-ic-none'}, '（无图片）'), ...['tl', 'tr', 'bl', 'br'].map(k => svgEl('ws-g-cn ' + k, WS_G_CN)));
+  const left = h('div', {class: 'ws-g-left'}, slot, h('div', {class: 'ws-g-rib'}, svgEl('ws-g-tl', WS_G_TL), svgEl('ws-g-tr', WS_G_TR), h('span', null, name)));
+  let cl = null;
+  modal({title: '物品卡片', body: h('div', {class: 'ws-ic ws-g'}, left), wide: true, onOpen: (b, close) => { wsIcNoX(b); cl = close; WS_IC_OPEN.add(close); }}).then(() => { WS_IC_OPEN.delete(cl); });
+}
+
 /* ———————————————— 小工具 */
 const mbEl = (tag, cls, ...ch) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const c of ch) if (c != null) e.append(c); return e; };
 const mbRole = () => { try { const s = JSON.parse(localStorage.getItem('cicibella-online-session|' + EXT.online.url + '|' + EXT.ver) || 'null'); return (s && s.role && s.role.name) || ''; } catch (e) { return ''; } };
@@ -263,7 +273,7 @@ PAGES.home = async el => {
     const r = cv.getBoundingClientRect(); if (!r.width) return;
     const k = cv.width / r.width, ix = ((e.clientX - r.left) * k - GEO.x0) / GEO.u, iy = ((e.clientY - r.top) * k - GEO.y0) / GEO.u;
     for (let i = IT.length - 1; i >= 0; i--) { const t = IT[i], x = Math.floor(ix - t.x), y = Math.floor(iy - t.y);
-      if (x >= 0 && y >= 0 && x < t.img.width && y < t.img.height && t.a && t.a[y * t.img.width + x] > 128) { if (t.sku && wsFindSku(t.sku)) wsItemCard(t.sku); else wsThingCard(t, cv); return; } }
+      if (x >= 0 && y >= 0 && x < t.img.width && y < t.img.height && t.a && t.a[y * t.img.width + x] > 128) { if (t.sku && wsFindSku(t.sku)) wsItemCard(t.sku); else mbThingCard(t); return; } }
   });
   fb.onclick = e => { e.stopPropagation(); s0.classList.remove('flip'); };
   s0.append(room, flip);
@@ -284,7 +294,7 @@ PAGES.home = async el => {
   }, {passive: true});
   car.addEventListener('touchstart', () => { hold = true; }, {passive: true});
   car.addEventListener('touchend', () => { hold = false; }, {passive: true});
-  MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden) return; goSlide(cur + 1); }, 5000);
+  MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden) return; goSlide(cur + 1); }, 10000);
   let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
   root.append(car, dots);
   // 四个数字
