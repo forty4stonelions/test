@@ -47,8 +47,8 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mb-car::-webkit-scrollbar{display:none}
 .mb-slide{flex:0 0 100%;aspect-ratio:1/1;border:2px solid #000;border-radius:16px;position:relative;overflow:hidden;background:var(--card);scroll-snap-align:center}
-.mb-room{position:absolute;inset:0;cursor:pointer}
-.mb-room canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.mb-room{position:absolute;inset:0}
+.mb-room canvas{left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .mb-cap{position:absolute;left:12px;top:12px;background:#fff;border:2px solid #000;padding:2px 8px;font-size:12px;border-radius:4px;pointer-events:none}
 .mb-cap b{color:var(--berry);font-weight:400}
 .mb-sl{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 14px 10px;background:var(--card)}
@@ -123,6 +123,8 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-pg span{cursor:pointer}
 .mb-pg .mb-psz{position:relative;display:inline-block}
 .mb-pg .mb-psz select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+/* 提示：小弹窗 */
+.mb-toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:2147483600;width:max-content;max-width:82vw;background:#fbf7f6;color:#000;border:2px solid #000;border-radius:14px;padding:12px 18px;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:center;word-break:break-all;box-sizing:border-box}
 /* 侧边菜单 */
 .mb-ov{position:fixed;inset:0;background:rgba(42,24,24,.35);z-index:900;display:none}
 .mb-dw{position:fixed;left:0;top:0;bottom:0;width:76%;background:var(--bg);z-index:901;display:none;flex-direction:column;overflow-y:auto}
@@ -149,6 +151,16 @@ html.mb-open .mb-dw{display:flex}
 .mb-dw li.sub i{width:8px;height:8px}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
+
+/* ———————————————— 提示：手机上是小弹窗，几秒后自己消失，点一下也会关 */
+toast = function (msg, ms = 2400) {
+  for (const old of document.querySelectorAll('.mb-toast')) old.remove();
+  const t = document.createElement('div'); t.className = 'mb-toast'; t.setAttribute('role', 'status'); t.textContent = String(msg);
+  document.body.append(t);
+  const close = () => t.remove();
+  t.addEventListener('click', close);
+  setTimeout(close, Math.max(ms, 2400));
+};
 
 /* ———————————————— 小工具 */
 const mbEl = (tag, cls, ...ch) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const c of ch) if (c != null) e.append(c); return e; };
@@ -188,6 +200,7 @@ function mbDrawMenu() {
     opx.innerHTML = '';
     const pop = document.querySelector('header.top .tpop');
     if (pop) for (const c of pop.children) {
+      if (c.tagName === 'A' && c.textContent.trim() === '光标设置') continue;
       if (c.tagName === 'A') { const d = mbEl('div', null, '{ ' + c.textContent.trim() + ' }'); d.onclick = () => { close(); c.click(); }; opx.append(d); }
       else if (c.textContent.trim()) opx.append(mbEl('div', 'mb-l2', c.textContent.trim()));
     }
@@ -219,13 +232,22 @@ PAGES.home = async el => {
     return mbEl('div', 'mb-sl' + (cls ? ' ' + cls : ''), mbEl('div', 'mb-t', st), l, mbEl('div', 'mb-n', String(list.length)));
   };
   const car = mbEl('div', 'mb-car');
-  const s0 = mbEl('div', 'mb-slide'), room = mbEl('div', 'mb-room'), cv = document.createElement('canvas');
+  const s0 = mbEl('div', 'mb-slide'), room = mbEl('div', 'mb-room ws-room'), cv = document.createElement('canvas');
   const nFix = listOf('待修正').length;
-  const cap = mbEl('span', 'mb-cap', '待修正 ', mbEl('b', null, String(nFix)), ' 件 ── 点进小房间');
+  const cap = mbEl('span', 'mb-cap', '待修正 ', mbEl('b', null, String(nFix)));
   room.append(cv, cap);
   const flip = mbEl('div', 'mb-flip', listSlide('待修正', 'pk'));
   const fb = mbEl('div', 'mb-fb'); fb.innerHTML = mbHeart(); flip.append(fb);
-  room.onclick = () => { s0.classList.add('flip'); };
+  const fa = mbEl('div', 'mb-fb'); fa.innerHTML = mbHeart(); room.append(fa);  // 跟电脑版一样：按爱心翻到待修正
+  fa.onclick = e => { e.stopPropagation(); s0.classList.add('flip'); };
+  let IT = [], GEO = null;  // 房间里的物件：点了打开商品卡片（系统里找不到这个 sku 的，开物品卡片）
+  cv.addEventListener('click', e => {
+    if (!GEO || !IT.length) return;
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const k = cv.width / r.width, ix = ((e.clientX - r.left) * k - GEO.x0) / GEO.u, iy = ((e.clientY - r.top) * k - GEO.y0) / GEO.u;
+    for (let i = IT.length - 1; i >= 0; i--) { const t = IT[i], x = Math.floor(ix - t.x), y = Math.floor(iy - t.y);
+      if (x >= 0 && y >= 0 && x < t.img.width && y < t.img.height && t.a && t.a[y * t.img.width + x] > 128) { if (t.sku && wsFindSku(t.sku)) wsItemCard(t.sku); else wsThingCard(t, cv); return; } }
+  });
   fb.onclick = e => { e.stopPropagation(); s0.classList.remove('flip'); };
   s0.append(room, flip);
   const slides = [s0, ...[['待生成'], ['待审核', 'dk'], ['待批示']].map(([st, c]) => { const d = mbEl('div', 'mb-slide'); d.append(listSlide(st, c)); return d; })];
@@ -290,6 +312,7 @@ PAGES.home = async el => {
       const s = Math.max(cv.width / img.width, cv.height / img.height), iw = img.width * s, ih = img.height * s, x0 = (cv.width - iw) / 2, y0 = (cv.height - ih) / 2;
       g.drawImage(img, x0, y0, iw, ih);
       const u = iw / (img.src === WS_ROOM_IMG ? 1002 : img.width);
+      IT = items; GEO = {x0, y0, u};
       for (const t of items) { if (t.sh) g.drawImage(t.sh, x0 + t.x * u, y0 + (t.y + 10) * u, t.sh.width * u, t.sh.height * u); g.drawImage(t.img, x0 + t.x * u, y0 + t.y * u, t.img.width * u, t.img.height * u); }
       for (const c of car.querySelectorAll('canvas')) if (c !== cv) { c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); }
     };
