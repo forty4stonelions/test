@@ -467,6 +467,58 @@ html.mob .qgrid.mb-rv .mb-tabp .mb-mode{margin:6px 0 2px}
 html.mob .qgrid.mb-rv .mb-tabp .mb-mode select{width:100%;box-sizing:border-box;font-size:13px}
 /* 分页多到五、六个的时候字小一点 */
 html.mob .mb-tabs.mb-many span{font-size:12.5px}
+/* —— 修正记录页（手机）—— */
+html.mob .phead.mb-rvh .phead-r{display:flex!important;position:static!important}
+html.mob .phead.mb-rvh .phead-r .btn{margin:0!important;min-width:58px!important;padding:0 14px!important;white-space:nowrap;font-size:12px!important}
+html.mob .req-grid.mb-rq{display:block!important}
+html.mob .req-grid.mb-rq .req-side,html.mob .req-grid.mb-rq .req-side-in{display:block!important;height:auto!important;max-height:none!important;position:static!important}
+html.mob section.panel.mb-rqp{display:block!important;margin:0!important;border-radius:0!important;min-height:calc(100dvh - 146px);height:auto!important;max-height:none!important;overflow:visible!important}
+html.mob section.panel.mb-rqp.mb-hide{display:none!important}
+html.mob section.panel.mb-rqp > .panel-h{display:none!important}
+html.mob section.panel.mb-rqp > .panel-b{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 16px 22px!important}
+html.mob section.panel.mb-rqp .fit-b,html.mob section.panel.mb-rqp .fit-b > div{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
+/* 新建修正单：栏位名在上、输入框整行，跟画面两边对齐 */
+html.mob .mb-rqp .mform{margin:0 4px 0 5px!important;padding:0!important;width:auto!important}
+html.mob .mb-rqp .mform .frow{display:block!important;margin:0 0 14px!important}
+html.mob .mb-rqp .mform .frow > label{display:block;font-size:12px;color:#535353;opacity:.75;margin:0 0 4px;width:auto!important;height:auto!important;line-height:1.5}
+html.mob .mb-rqp .mform .frow > div{display:block!important;width:auto!important;padding:0!important;margin:0!important}
+html.mob .mb-rqp .mform select,html.mob .mb-rqp .mform input[type=text],html.mob .mb-rqp .mform textarea{width:100%!important;box-sizing:border-box!important;margin:0!important;font-size:14px!important}
+html.mob .mb-rqp .mform .radio-g{flex-wrap:wrap;gap:6px 14px}
+html.mob .mb-rqp .mform .hint{font-size:12px!important;line-height:1.6;margin-top:6px}
+html.mob .mb-rqp .acts{display:flex!important;justify-content:center!important;margin:22px 0 4px!important}
+html.mob .mb-rqp .acts .btn{margin:0!important;height:44px!important}
+/* 清单上面的工具：筛选／搜索整行，说明小字 */
+html.mob .mb-rqp .mb-tools{margin:0 6px 14px 2px}
+html.mob .mb-rqp .mb-tools select,html.mob .mb-rqp .mb-tools input{display:block;width:100%!important;box-sizing:border-box!important;margin:0!important;appearance:none;-webkit-appearance:none;border:0!important;border-radius:12px!important;padding:8px 26px 8px 12px!important;height:auto!important;font:inherit;font-size:13px!important;color:#000;background:#f1e9e8!important;box-shadow:none!important}
+html.mob .mb-rqp .mb-tools select{background:#f1e9e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 12px center!important}
+html.mob .mb-rqp .mb-tools > div{width:auto!important}
+html.mob .mb-rqp .mb-tools .mb-tip{font-size:11px;color:#535353;opacity:.75;line-height:1.6;margin:8px 2px 0}
+/* 清单：一个白框，里面一笔三行（跟商品页的记录同一种） */
+html.mob .mb-rqp .tw{overflow:visible!important;width:auto!important}
+html.mob .mb-rqp table.t{display:none!important}
+html.mob .mb-rqp .mb-rl{background:#fff;margin:0 6px 0 2px;padding:6px 14px 10px;box-shadow:0 0 0 1.5px #dacbcb,4px 4px 0 0 #e9dedd}
+html.mob .mb-rqp .mb-ri{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px dotted #e3d3d3}
+html.mob .mb-rqp .mb-ri:last-child{border-bottom:0;padding-bottom:4px}
+html.mob .mb-rqp .mb-ri > input[type=checkbox]{flex:none;width:18px;height:18px;margin:1px 0 0}
+html.mob .mb-rqp .mb-rc{flex:1;min-width:0}
+html.mob .mb-rqp .mb-rh{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#535353;opacity:.75}
+html.mob .mb-rqp .mb-rh b{font-weight:400;color:#000;opacity:1;white-space:nowrap}
+html.mob .mb-rqp .mb-rb{font-size:13px;line-height:1.6;margin:4px 0 0;word-break:break-all}
+html.mob .mb-rqp .mb-rb2{font-size:13px;line-height:1.6;margin:2px 0 0;word-break:break-all;color:#535353}
+html.mob .mb-rqp .mb-rf{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#535353;opacity:.75;margin-top:2px}
+html.mob .mb-rqp .mb-rf .mb-rpg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#000}
+html.mob .mb-rqp .mb-rpg span{cursor:pointer;padding:0 2px}
+html.mob .mb-rqp .mb-rpg .dim{color:#bbb;cursor:default}
+html.mob .mb-rqp .mb-rpg b{font-weight:400}
+html.mob section.panel.mb-rqp .pager,html.mob section.panel.mb-rqp .fit-b .pager.fit{display:none!important}
+html.mob .mb-rqp .mb-none{font-size:13px;color:#535353;opacity:.75;text-align:center;padding:40px 0}
+html.mob .mb-rqp .mb-btm{display:flex;justify-content:center;padding:22px 0 6px}
+html.mob .mb-rqp .mb-btm .btn{min-width:58px!important;padding:0 16px!important;white-space:nowrap}
+html.mob .mb-rqp .mb-btm .btn:disabled{opacity:.45}
+
+html.mob section.panel.mb-rqp .fit-b.mb-src{display:none!important}
+html.mob section.panel.mb-rqp .tw{display:none!important}
+html.mob .mb-rqp .empty{font-size:13px;color:#535353;text-align:center;padding:40px 0}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -1047,16 +1099,93 @@ function mbQueueFix() {
     if (box) box.classList.toggle('mb-off', v === 'gray' || x.sec.classList.contains('perm-gray'));
   }
 }
-function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); }
+/* ———————————————— 修正记录页：四个分页（新建修正单／修正单／状态变更／修正记录），清单一笔三行 */
+const MB_RQ_PER = 5;  // 修正单、状态变更：手机上一页几笔（修正记录沿用系统自己的每页笔数）
+const mbRqSig = new WeakMap();
+function mbReqList(sec) {
+  const tb = sec.querySelector('table.t'), fit = sec.querySelector('.fit-b'), pg = fit ? null : sec.querySelector('.pager'), pn = pg && pg.querySelector('.pg-n');
+  const sig = tb ? tb.innerText + '|' + [...tb.querySelectorAll('tbody input[type=checkbox]')].map(c => (c.checked ? 1 : 0) + (c.disabled ? 'd' : '')).join('') + '|' + [...tb.querySelectorAll('a.lk')].map(a => mbGrayEl(a) ? 1 : 0).join('') + '|' + (pn ? pn.textContent : '') : '';
+  let list = sec.querySelector('.mb-rl');
+  const rows = tb ? [...tb.querySelectorAll('tbody tr')] : [], old = mbRqSig.get(sec);
+  if (old && old.sig === sig && (!tb || list) && old.rows.length === rows.length && old.rows.every((r, i) => r === rows[i])) return;  // 表格没重画、内容没变：不动
+  mbRqSig.set(sec, {sig, rows});
+  if (list) list.remove();
+  if (!tb) return;
+  const sp = (t, tag) => { if (!t || t === '—' || t === '–' || t === '-') return null; const e = document.createElement(tag || 'span'); e.textContent = t; return e; };
+  const base = t => t.includes('/') ? t.replace(/\/+$/, '').split('/').pop() : t;  // 手机版不写路径，只留档名
+  const hs = [...tb.querySelectorAll('thead th')].map(x => x.classList.contains('cb') ? 'cb' : x.textContent.trim()), ix = n => hs.indexOf(n), items = [];
+  list = mbEl('div', 'mb-rl');
+  for (const tr of tb.querySelectorAll('tbody tr')) {
+    const td = [...tr.children], tx = n => { const i = ix(n); return i >= 0 && td[i] ? td[i].textContent.trim() : ''; };
+    // 勾选框、去修正／查看／恢复：按的是表格里原本那一个，权限照原本那一个
+    const cb0 = ix('cb') >= 0 && td[ix('cb')] ? td[ix('cb')].querySelector('input') : null;
+    const links = td.filter((c, i) => hs[i] === '旧版' || hs[i] === '').flatMap(c => [...c.querySelectorAll('a.lk')]).filter(a0 => a0.style.display !== 'none' && !a0.classList.contains('perm-hide')).map(a0 => { const a = document.createElement('a'); a.className = 'lk'; a.textContent = a0.textContent; const off = mbGrayEl(a0); if (off) a.classList.add('perm-gray'); a.onclick = () => { if (!mbGrayEl(a0)) a0.click(); }; return a; });
+    let cb = null; if (cb0) { cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = cb0.checked; cb.disabled = mbGrayEl(cb0); cb.onchange = () => { if (cb0.checked !== cb.checked) cb0.click(); }; }
+    let h, b, b2 = null, f;
+    if (hs.includes('修正说明')) { h = mbEl('div', 'mb-rh', sp(tx('时间')), sp(tx('操作'), 'b')); b = mbEl('div', 'mb-rb', base(tx('对象'))); b2 = tx('修正说明') ? mbEl('div', 'mb-rb2', tx('修正说明')) : null; f = mbEl('div', 'mb-rf', sp(tx('操作人')), sp(tx('修正单')), ...links); }
+    else if (hs.includes('变更')) { h = mbEl('div', 'mb-rh', sp(tx('时间')), sp(tx('变更'), 'b')); b = mbEl('div', 'mb-rb', tx('商品')); b2 = tx('说明') ? mbEl('div', 'mb-rb2', tx('说明')) : null; f = mbEl('div', 'mb-rf', sp(tx('操作人'))); }
+    else { h = mbEl('div', 'mb-rh', sp(tx('日期')), sp(tx('状态'), 'b')); b = mbEl('div', 'mb-rb', base(tx('商品／文件'))); f = mbEl('div', 'mb-rf', sp(tx('提出人')), sp(tx('修正单')), ...links); }
+    items.push(mbEl('div', 'mb-ri', cb, mbEl('div', 'mb-rc', h, b, b2, f)));
+  }
+  if (!items.length) return;
+  // 页码：小小的「< 1/2 >」，接在最后一笔小字那行最右边
+  const pgEl = (cur, pages, onPrev, onNext) => { const g = mbEl('span', 'mb-rpg'), a = sp('<'), n = document.createElement('b'), c = sp('>'); n.textContent = cur + '/' + pages; a.className = onPrev ? '' : 'dim'; c.className = onNext ? '' : 'dim'; if (onPrev) a.onclick = onPrev; if (onNext) c.onclick = onNext; g.append(a, n, c); return g; };
+  if (fit) {
+    const pages = Math.ceil(items.length / MB_RQ_PER); let cur = Math.min(+sec.dataset.pg || 1, pages);
+    const show = () => { sec.dataset.pg = cur; list.replaceChildren(...items.slice((cur - 1) * MB_RQ_PER, cur * MB_RQ_PER)); for (const o of list.querySelectorAll('.mb-rpg')) o.remove(); if (pages > 1) list.lastElementChild.querySelector('.mb-rf').append(pgEl(cur, pages, cur > 1 ? () => { cur--; show(); if (mbObs) mbObs.takeRecords(); } : null, cur < pages ? () => { cur++; show(); if (mbObs) mbObs.takeRecords(); } : null)); };
+    show(); fit.after(list);
+  } else {
+    list.append(...items); tb.closest('.tw').after(list);
+    if (pg && pn) { const bs = [...pg.querySelectorAll('button')], prev = bs.find(x => x.textContent.trim() === '上一页'), next = bs.find(x => x.textContent.trim() === '下一页'), m = /(\d+)\s*\/\s*(\d+)/.exec(pn.textContent), cur = m ? +m[1] : 1, pages = m ? +m[2] : 1;
+      if (pages > 1) list.lastElementChild.querySelector('.mb-rf').append(pgEl(cur, pages, prev && !prev.disabled ? () => prev.click() : null, next && !next.disabled ? () => next.click() : null)); }
+  }
+}
+function mbReqFix() {
+  if (!MB_ON) return;
+  let page = ''; try { page = route().page; } catch (e) {}
+  if (page !== 'requests') return;
+  const main = document.querySelector('#main'), ph = main && main.querySelector(':scope > .phead'), grid = main && main.querySelector(':scope > .req-grid');
+  if (!grid || !ph) return;
+  if (location.hash !== mbPKey) { mbPKey = location.hash; mbPTab = ''; mbPSel = ''; mbPAnim = null; }
+  ph.classList.add('mb-rvh'); grid.classList.add('mb-rq');
+  const secs = [grid.querySelector(':scope > section.panel'), ...grid.querySelectorAll('.req-side-in > section.panel'), main.querySelector(':scope > section.panel')].filter(Boolean).map(sec => { const t = sec.querySelector(':scope > .panel-h .panel-t'); return {sec, name: t ? t.textContent.trim() : ''}; }).filter(x => x.name && x.sec.style.display !== 'none' && !x.sec.classList.contains('perm-hide'));
+  let bar = main.querySelector(':scope > .mb-tabs');
+  if (!secs.length) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = mbEl('div', 'mb-tabs mb-many'); grid.before(bar); }
+  const tsig = secs.map(x => x.name).join('|');
+  if (bar.dataset.sig !== tsig) { bar.dataset.sig = tsig; bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => mbTabGo(x.name); return sp; })); }
+  if (!secs.some(x => x.name === mbPTab)) { mbPTab = secs[0].name; mbPAnim = null; }
+  if (!mbPAnim) mbPSel = mbPTab;
+  const tabSp = [...bar.querySelectorAll(':scope > span')];
+  secs.forEach((x, i) => { x.sec.classList.add('mb-rqp'); x.sec.classList.toggle('mb-hide', x.name !== mbPTab); if (tabSp[i]) tabSp[i].classList.toggle('on', x.name === mbPSel); });
+  if (!mbPAnim) { const k = secs.findIndex(x => x.name === mbPTab); mbBlobDraw(bar, 0, k, k); }
+  secs.forEach((x, i) => {
+    const sec = x.sec, hd = sec.querySelector(':scope > .panel-h'), pb = sec.querySelector(':scope > .panel-b');
+    if (!hd || !pb || !(sec.querySelector('.fit-b') || sec.querySelector('table.t') || sec.querySelector('.pager') || hd.querySelector('input[type=search]'))) return;  // 新建修正单：只靠样式排
+    // 筛选／搜索放清单上面；说明小字（手机版不写路径）；删除所选记录放最下面居中
+    let tools = pb.querySelector(':scope > .mb-tools');
+    if (!tools) {
+      tools = mbEl('div', 'mb-tools'); const sel = hd.querySelector('select'), inp = hd.querySelector('input[type=search]'), tip = hd.querySelector('.muted.sm');
+      if (sel) { tools.append(sel); sel.addEventListener('change', () => { sec.dataset.pg = 1; }); }
+      if (inp) { tools.append(inp.parentElement); inp.addEventListener('input', () => { sec.dataset.pg = 1; }); }
+      if (tip) tools.append(mbEl('div', 'mb-tip', tip.textContent.replace(/保存在\s*\S+?，/, '').trim()));
+      if (tools.childNodes.length) pb.prepend(tools); else tools = null;
+    }
+    const fit = sec.querySelector('.fit-b'); if (fit) fit.classList.add('mb-src');
+    mbReqList(sec);
+    mbBtmProxy(sec, hd.querySelector('.btn'));
+  });
+}
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); }
 let mbObs = null;
 const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
 // 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
 const mbProductSoon = () => { if (mbPT) return; mbPT = requestAnimationFrame(() => { mbPT = 0; mbFixNow(); }); };
-for (const pgName of ['review', 'approve']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
+for (const pgName of ['review', 'approve', 'requests']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
 const mbProd1 = PAGES.product;
 PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; };
 // 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
-mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve)/.test(location.hash)) mbProductSoon(); });
+mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve|requests)/.test(location.hash)) mbProductSoon(); });
 mbObs.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
