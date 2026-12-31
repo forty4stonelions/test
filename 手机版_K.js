@@ -641,6 +641,18 @@ html.mob #main > .mb-flc > .mb-srb{display:flex;gap:12px;flex:none;font-size:11.
 html.mob #main > .mb-flc > .mb-srb span{cursor:pointer}
 html.mob #main > .mb-flc > .mb-srb span.mb-off{opacity:.45;pointer-events:none}
 html.mob #main > .mb.mb-srl > .mb-lower{min-height:calc(100dvh - 160px)}
+/* —— 系列管理第一层：一个系列一张卡（跟商品管理页的商品卡同一种）—— */
+html.mob .qgrid.mb-sr.mb-l1{display:none!important}
+html.mob #main > .mb.mb-srs > .mb-lower{min-height:calc(100dvh - 97px);margin-bottom:0}
+html.mob .mb-srs .mb-slist{display:grid;gap:12px;padding:14px 12px 8px}
+html.mob .mb-srs .mb-scard{position:relative;background:#fff;border-radius:12px;overflow:hidden;padding:0 0 12px;cursor:pointer}
+html.mob .mb-srs .mb-scard .mb-tg{position:absolute;left:0;top:0;font-size:10px;padding:2px 10px;border-radius:12px 0 10px 0;font-weight:700;background:#f2b8cc;color:#000}
+html.mob .mb-srs .mb-sth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:32px 14px 0}
+html.mob .mb-srs .mb-sim{aspect-ratio:1/1;border-radius:8px;background-color:#fbf7f6;background-size:contain;background-repeat:no-repeat;background-position:center}
+html.mob .mb-srs .mb-sft{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:12px 14px 0}
+html.mob .mb-srs .mb-sft b{font-weight:700;font-size:13px;line-height:1.45;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.mob .mb-srs .mb-sft span{flex:none;color:#333;font-size:11px;font-family:monospace;white-space:nowrap}
+html.mob .mb-srs .mb-none{text-align:center;font-size:13px;color:#535353;opacity:.75;padding:60px 0}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -1431,6 +1443,23 @@ function mbSeriesFix() {
         pg.append(mbEl('span', null, `共 ${ms.length} 条 · `, mbEl('span', 'mb-psz', `每页 ${mbSrSize} 条 ▾`, sz)), mbEl('span', null, prev, `　${pn} / ${pages}　`, next)); pg.style.display = ms.length ? '' : 'none';
       };
       draw();
+    }
+  }
+  // 第一层：一个系列一张卡（跟商品管理页的商品卡同一种）——左上角分类，四格是这个系列前四件商品的预览图，下面系列名和件数；点卡片进系列商品
+  let box = main.querySelector(':scope > .mb.mb-srs');
+  if (lv !== 1) { if (box) box.remove(); }
+  else {
+    const sg = S.shared.map(x => x.path + ':' + seriesMembers(x.path).map(m => (m.previews && m.previews[0]) || '').join(',')).join('|');
+    if (!box) { box = mbEl('div', 'mb mb-srs', mbEl('div', 'mb-lower', mbEl('div', 'mb-slist'))); grid.after(box); }
+    if (box.dataset.sig !== sg) {
+      box.dataset.sig = sg; const list = box.querySelector('.mb-slist'); list.innerHTML = '';
+      for (const x of S.shared) {
+        const ms = seriesMembers(x.path), one = ms.filter(m => m.form !== '组合链接'), th = mbEl('div', 'mb-sth');
+        for (let i = 0; i < 4; i++) { const m = one[i], im = mbEl('div', 'mb-sim'); if (m && m.previews && m.previews[0]) objURL(m.previews[0]).then(u => { im.style.backgroundImage = `url("${u}")`; }).catch(() => {}); th.append(im); }
+        const c = mbEl('div', 'mb-scard', mbEl('span', 'mb-tg', catOf(x.cat).label), th, mbEl('div', 'mb-sft', mbEl('b', null, seriesName(x.path)), mbEl('span', null, `${one.length} 件${ms.some(m => m.form === '组合链接') ? '＋组合链接' : ''}`)));
+        c.onclick = () => go('series', x.path); list.append(c);
+      }
+      if (!S.shared.length) list.append(mbEl('div', 'mb-none', '还没有系列'));
     }
   }
   if (lv !== mbSrLv) { mbSrLv = lv; top(); }
