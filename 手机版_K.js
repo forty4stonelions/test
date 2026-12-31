@@ -53,7 +53,10 @@ html.mob,html.mob body{background:#e3d3d3!important}
 html.mob body{margin:0!important;overflow-x:hidden!important}
 /* 画面分上下两块：上面顶栏永远在最上面，只有下面内容（#main）自己上下滑 */
 html.mob,html.mob body{height:100%!important;overflow:hidden!important}
-html.mob body{display:flex!important;flex-direction:column!important;height:100dvh!important}
+/* 浏览器工具列浮在画面上的手机（iOS 26 的 Safari）：页面铺到屏幕最底，最下面留出工具列的高度；别的手机这个高度是 0，跟原来一样 */
+html.mob{--mb-tb:calc(100lvh - 100dvh)}
+html.mob body{display:flex!important;flex-direction:column!important;height:calc(100dvh + var(--mb-tb))!important}
+html.mob body #main::after{content:"";display:block;height:var(--mb-tb);background:var(--mb-tbc,transparent)}
 html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
 html.mob body #main{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
@@ -1501,12 +1504,19 @@ function mbSeriesFix() {
   }
   if (lv !== mbSrLv) { mbSrLv = lv; top(); }
 }
+// 最下面留给浏览器工具列的那一段：颜色跟着页面最下面那一块；回传这一段的高度
+function mbTbTint(el) {
+  const main = document.querySelector('#main'); if (!main) return 0;
+  if (el) main.style.setProperty('--mb-tbc', getComputedStyle(el).backgroundColor); else main.style.removeProperty('--mb-tbc');
+  return parseFloat(getComputedStyle(main, '::after').height) || 0;
+}
 // 内容不满一页时，让浅色那块刚好铺到画面最底（不露出页面底色）
 function mbFill(el) {
   const main = document.querySelector('#main'); if (!el || !main) return;
+  const tb = mbTbTint(el);
   if (el.style.minHeight) el.style.minHeight = '';
   if (main.scrollHeight > main.clientHeight + 1) return;
-  const r = el.getBoundingClientRect(), mr = main.getBoundingClientRect(), gap = mr.top + main.clientHeight - r.bottom; if (gap <= 0.2) return;
+  const r = el.getBoundingClientRect(), mr = main.getBoundingClientRect(), gap = mr.top + main.clientHeight - tb - r.bottom; if (gap <= 0.2) return;
   const cs = getComputedStyle(el); let h = r.height + gap;
   if (cs.boxSizing !== 'border-box') h -= parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
   el.style.minHeight = h.toFixed(2) + 'px';
@@ -1518,7 +1528,7 @@ function mbFillPage(page) {
   else if (MB_FILE_PAGES.includes(page)) mbFill(q('#main .split.mb-fl.mb-tree > .tree') || q('#main .split.mb-fl.mb-file > .viewer .fv-b'));
   else if (page === 'series') mbFill(q('#main > .mb.mb-srs > .mb-lower') || q('#main > .mb.mb-srl > .mb-lower') || q('#main .qgrid.mb-sr.mb-l3 .qmain > section.panel:not(.mb-hide)'));
 }
-function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (MB_FILE_PAGES.includes(page)) mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); } catch (e) {} }
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (MB_FILE_PAGES.includes(page)) mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); if (page === 'product') mbTbTint([...document.querySelectorAll('#main > *')].filter(e => e.getClientRects().length).pop()); else if (!page || page === 'home') mbTbTint(null); } catch (e) {} }
 let mbObs = null;
 const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
 // 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
@@ -1539,6 +1549,7 @@ const mbApply = async () => {
   try { if (S && S.dirty) return; } catch (e) {}  // 有还没保存的修改：先不切，保存或离开那一页之后再切
   mbBusy = true; MB_ON = want;
   const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open', 'mb-kb');
+  if (want) { const vp = document.querySelector('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'; }  // 页面铺到浏览器工具列后面
   for (const t of document.querySelectorAll('.mb-toast')) t.remove();
   try {
     if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
