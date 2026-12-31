@@ -26,6 +26,14 @@ html.mob .perm-login .pl-row{grid-template-columns:auto 1fr!important;gap:3vw!im
 html.mob .perm-login .pl-row label{font-size:4.2vw!important}
 html.mob .perm-login .pl-row input{font-size:4.2vw!important;padding:2vw 2.5vw!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
 html.mob .perm-login .pl-gap{height:1.6vw!important}
+/* 登入画面、选单：框都收到画面的 76%，跟黑色说明框一样宽；输入框跟「登入」左右对齐；手机不能选文件夹，不放「选择其他文件夹」 */
+html.mob .ws-pxs .ws-c-main{width:76vw!important}
+html.mob .ws-pxs.ws-started .ws-c-act,html.mob .ws-pxs .perm-login{width:76vw!important;min-width:0!important;max-width:76vw!important;box-sizing:border-box!important}
+html.mob .perm-login .pl-row{grid-template-columns:auto minmax(0,1fr)!important}
+html.mob .perm-login .pl-row{margin-left:1.4vw!important;margin-right:6px!important}
+html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-top:5.4vw!important}
+html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-bottom:5.4vw!important}
+html.mob .perm-login .pl-gap ~ .btn ~ .btn{display:none!important}
 /* 手机不放：虚线票、光标小动物和脚印 */
 html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
 html.mob,html.mob body{background:#e3d3d3!important}
