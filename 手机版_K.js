@@ -62,7 +62,7 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-sl.pk{background:#f2b8cc;color:#535353}.mb-sl.pk .mb-t{border-color:#b7848e}.mb-sl.pk .mb-l{background:#f5d3de}.mb-sl.pk .mb-n{color:#535353}
 .mb-fb{position:absolute;right:12px;bottom:12px;z-index:3;padding:7px;background:#fbf7f6;line-height:0;cursor:pointer;box-shadow:0 -3px 0 0 #9c555d,0 3px 0 0 #9c555d,-3px 0 0 0 #9c555d,3px 0 0 0 #9c555d}
 .mb-fb svg{display:block;shape-rendering:crispEdges}
-.mb-flip{position:absolute;inset:0;display:none;z-index:2}
+.mb-flip{position:absolute;inset:0;display:none;z-index:5}
 .mb-slide.flip .mb-flip{display:block}
 .mb-dots{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
 .mb-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid #000;display:block;cursor:pointer}
@@ -123,6 +123,18 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-pg span{cursor:pointer}
 .mb-pg .mb-psz{position:relative;display:inline-block}
 .mb-pg .mb-psz select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+/* 弹窗：宽度固定（左右留边），最宽 420px；高度最多画面八成，内容超过就在弹窗里上下滑 */
+html.mob .mask{padding:24px 14px!important;align-items:center!important}
+html.mob .mask .dlg,html.mob .mask .dlg.wide{width:100%!important;max-width:420px!important;max-height:80vh!important;display:flex!important;flex-direction:column!important}
+html.mob .mask .dlg-h,html.mob .mask .dlg-f{flex:none!important}
+html.mob .mask .dlg-b{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:14px 16px!important}
+/* 商品卡片：上下排，跟没有 sku 的物品卡片一样：上面缩图、下面名字，再下面才是资讯 */
+html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:stretch!important;gap:18px!important}
+html.mob .ws-ic.ws-g .ws-g-left{width:auto!important;align-self:center!important}
+html.mob .ws-ic.ws-g .ws-ic-cv{width:150px!important;height:150px!important}
+html.mob .ws-ic.ws-g .ws-ic-none{font-size:12px!important}
+html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important}
+html.mob .ws-ic.ws-g .ws-ic-core{max-height:none!important;overflow:visible!important}
 /* 提示：小弹窗 */
 .mb-toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:2147483600;width:max-content;max-width:82vw;background:#fbf7f6;color:#000;border:2px solid #000;border-radius:14px;padding:12px 18px;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:center;word-break:break-all;box-sizing:border-box}
 /* 侧边菜单 */
