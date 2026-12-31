@@ -5436,19 +5436,20 @@ removePath = async function (...a) { if (EXT.hooks.beforeWrite) EXT.hooks.before
 dirH = async function (path, create = false) { if (create && EXT.hooks.beforeWrite) EXT.hooks.beforeWrite('建资料夹', path); return extDir0(path, create); };
 </script>
 <style id="mob-splash">
-/* 手机版接口（启动画面）：手机直屏只放大，排法、像素字都照原本；拿掉外框 */
+/* 手机版接口（启动画面）：手机直屏只放大，排法、像素字都照原本；拿掉外框；手机不放电脑版的虚线票、光标小动物 */
 @media (max-width:600px){
-.ws-pxs{inset:0!important;border:0!important;border-radius:0!important;gap:7vw!important}
-.ws-pxs .ws-c-side .brand-l{font-size:12.5vw!important;letter-spacing:.12em!important;text-shadow:1.1vw 1.1vw 0 #f2b8cc!important}
-.ws-pxs .ws-c-side .sub{font-size:3.8vw!important;margin:2.6vw 0 0!important}
-.ws-pxs-ps{font-size:4.4vw!important}
-.ws-pxs.ws-started .ws-c-act{margin-top:6vw!important;padding:2.8vw 4vw 2.6vw 8vw!important;min-width:68vw!important}
-.ws-pxs .ws-c-act .btn{font-size:4.2vw!important;padding:2.2vw 2vw!important}
-.ws-pxs .ws-c-act .btn::before{left:-4.6vw!important;width:2.4vw!important;height:2.9vw!important;margin-top:-1.45vw!important}
-.ws-pxs .ws-c-main{width:86vw!important}
-.ws-pxs .ws-c-big{padding:3.6vw 4.2vw!important}
-.ws-pxs .ws-c-big p{font-size:3.9vw!important}
-.ws-pxs-st{transform:scale(1.5)}
+html.mob .ws-pxs{inset:0!important;border:0!important;border-radius:0!important;gap:7vw!important}
+html.mob .ws-pxs .ws-c-side .brand-l{font-size:12.5vw!important;letter-spacing:.12em!important;text-shadow:1.1vw 1.1vw 0 #f2b8cc!important}
+html.mob .ws-pxs .ws-c-side .sub{font-size:3.8vw!important;margin:2.6vw 0 0!important}
+html.mob .ws-pxs-ps{font-size:4.4vw!important}
+html.mob .ws-pxs.ws-started .ws-c-act{margin-top:6vw!important;padding:2.8vw 4vw 2.6vw 8vw!important;min-width:68vw!important}
+html.mob .ws-pxs .ws-c-act .btn{font-size:4.2vw!important;padding:2.2vw 2vw!important}
+html.mob .ws-pxs .ws-c-act .btn::before{left:-4.6vw!important;width:2.4vw!important;height:2.9vw!important;margin-top:-1.45vw!important}
+html.mob .ws-pxs .ws-c-main{width:86vw!important}
+html.mob .ws-pxs .ws-c-big{padding:3.6vw 4.2vw!important}
+html.mob .ws-pxs .ws-c-big p{font-size:3.9vw!important}
+html.mob .ws-pxs-st{transform:scale(1.5)}
+html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
 }
 </style>
 <script id="mob-hook">
