@@ -1,0 +1,358 @@
+/* CICIBELLA K 手机版（手机版_K.js，跟 K 的页面放同一个文件夹）
+   由 K 的「手机版接口」在画面宽度 ≤ 600px 时读进来执行；电脑打开完全不读。
+   手机版的东西全部在这个档：启动画面／登入画面的大小、顶栏、侧边菜单、首页、商品管理。其他页面照旧。
+   要拿掉手机版：删掉 K 里的「手机版接口」那一块，再删掉这个档。 */
+if (!window.MB_DONE && matchMedia('(max-width:600px)').matches) {
+window.MB_DONE = true;
+document.documentElement.classList.add('mob');
+wsTicketCut = function () {};  // 手机不放电脑版的虚线票（连同那段打字的话、剪刀）
+
+/* ———————————————— 样式 */
+const MB_CSS = `
+/* 启动画面、登入画面：只放大，排法、像素字照原本；拿掉外框 */
+html.mob .ws-pxs{inset:0!important;border:0!important;border-radius:0!important;gap:7vw!important}
+html.mob .ws-pxs .ws-c-side .brand-l{font-size:12.5vw!important;letter-spacing:.12em!important;text-shadow:1.1vw 1.1vw 0 #f2b8cc!important}
+html.mob .ws-pxs .ws-c-side .sub{font-size:3.8vw!important;margin:2.6vw 0 0!important}
+html.mob .ws-pxs-ps{font-size:4.4vw!important}
+html.mob .ws-pxs.ws-started .ws-c-act{margin-top:6vw!important;padding:2.8vw 4vw 2.6vw 8vw!important;min-width:68vw!important}
+html.mob .ws-pxs .ws-c-act .btn{font-size:4.2vw!important;padding:2.2vw 2vw!important}
+html.mob .ws-pxs .ws-c-act .btn::before{left:-4.6vw!important;width:2.4vw!important;height:2.9vw!important;margin-top:-1.45vw!important}
+html.mob .ws-pxs .ws-c-main{width:86vw!important}
+html.mob .ws-pxs .ws-c-big{padding:3.6vw 4.2vw!important}
+html.mob .ws-pxs .ws-c-big p{font-size:3.9vw!important}
+html.mob .ws-pxs-st{transform:scale(1.5)}
+/* 手机不放：虚线票、光标小动物和脚印 */
+html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
+html.mob,html.mob body{background:#e3d3d3!important}
+html.mob body{margin:0!important;overflow-x:hidden!important}
+html.mob header.top,html.mob .ws-deco{display:none!important}
+html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
+.mb,.mb *,.mb-top,.mb-top *,.mb-dw,.mb-dw *{box-sizing:border-box}
+.mb,.mb-top,.mb-dw{--bg:#e3d3d3;--box:#f1e9e8;--card:#fbf7f6;--acc:#f2b8cc;--tx:#535353;--berry:#9c555d;color:#000;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;letter-spacing:.02em;line-height:1.4;text-align:left}
+.mb-top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.mb-top .mb-menu{font-size:20px;width:28px;cursor:pointer;line-height:1}
+.mb-top b{flex:1;text-align:center;letter-spacing:.3em;font-size:16px;font-weight:400}
+.mb-top .mb-op{font-size:11px;border-radius:12px;padding:2px 8px;background:var(--card);white-space:nowrap}
+.mb-top .mb-op:empty{visibility:hidden}
+.mb{padding-bottom:16px}
+.mb-notice{margin:0 10px 10px;padding:7px 12px;border-radius:12px;background:var(--card);font-size:12px;display:flex;gap:8px;align-items:center}
+.mb-notice .mb-tag{background:var(--berry);color:#fff;padding:0 6px;border-radius:4px;font-size:11px;flex-shrink:0}
+.mb-notice .mb-nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mb-car::-webkit-scrollbar{display:none}
+.mb-slide{flex:0 0 100%;aspect-ratio:1/1;border:2px solid #000;border-radius:16px;position:relative;overflow:hidden;background:var(--card);scroll-snap-align:center}
+.mb-room{position:absolute;inset:0;cursor:pointer}
+.mb-room canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.mb-cap{position:absolute;left:12px;top:12px;background:#fff;border:2px solid #000;padding:2px 8px;font-size:12px;border-radius:4px;pointer-events:none}
+.mb-cap b{color:var(--berry);font-weight:400}
+.mb-sl{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 14px 10px;background:var(--card)}
+.mb-sl .mb-t{text-align:center;font-size:16px;padding-bottom:8px;border-bottom:1.5px solid #000;margin-bottom:8px}
+.mb-sl .mb-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--box);border-radius:8px;padding:4px}
+.mb-sl .mb-r{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:6px;padding:8px 10px;margin-bottom:4px;font-size:12px;cursor:pointer}
+.mb-sl .mb-r b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-sl .mb-r span{color:#888;font-family:monospace;font-size:10px;white-space:nowrap;flex-shrink:0}
+.mb-sl .mb-n{font-family:monospace;color:#888;font-size:11px;padding-top:6px}
+.mb-sl.dk{background:#2a1818;color:#fff}.mb-sl.dk .mb-t{border-color:#5a4444}.mb-sl.dk .mb-l{background:#3a2626}.mb-sl.dk .mb-r{background:#fff;color:#000}
+.mb-sl.pk{background:#f2b8cc;color:#535353}.mb-sl.pk .mb-t{border-color:#b7848e}.mb-sl.pk .mb-l{background:#f5d3de}.mb-sl.pk .mb-n{color:#535353}
+.mb-fb{position:absolute;right:12px;bottom:12px;z-index:3;padding:7px;background:#fbf7f6;line-height:0;cursor:pointer;box-shadow:0 -3px 0 0 #9c555d,0 3px 0 0 #9c555d,-3px 0 0 0 #9c555d,3px 0 0 0 #9c555d}
+.mb-fb svg{display:block;shape-rendering:crispEdges}
+.mb-flip{position:absolute;inset:0;display:none;z-index:2}
+.mb-slide.flip .mb-flip{display:block}
+.mb-dots{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
+.mb-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid #000;display:block;cursor:pointer}
+.mb-dots i.on{background:#000}
+.mb-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 10px 12px}
+.mb-st{border-radius:14px;background:var(--card);text-align:center;padding:8px 2px 6px;cursor:pointer}
+.mb-st .mb-sn{font-size:22px;line-height:1.1}
+.mb-st .mb-sl2{font-size:11px;color:var(--tx)}
+.mb-st.hot{background:var(--acc)}
+.mb-st.zero{opacity:.55}
+.mb-card{margin:0 10px 12px;border-radius:18px;background:var(--card);padding:12px 14px}
+.mb-card .mb-h3{margin:0 0 10px;font-size:14px;font-weight:400;display:flex;align-items:center;gap:8px}
+.mb-card .mb-cnt{font-size:11px;border:1.5px solid #000;border-radius:10px;padding:0 6px}
+.mb-btns{display:flex;gap:8px}
+.mb-b{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:var(--box);cursor:pointer;white-space:nowrap}
+.mb-b.on{background:var(--berry);color:#fff}
+.mb-in{display:flex;gap:8px}
+.mb-in input{flex:1;min-width:0;border:0;border-radius:12px;background:var(--box);padding:8px 10px;font:inherit;font-size:13px;color:#000;outline:none;margin:0;height:auto;box-shadow:none}
+.mb-in input::placeholder{color:#999}
+.mb-memo{margin-top:10px;font-size:13px}
+.mb-memo .mb-mi{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--box);cursor:pointer}
+.mb-memo .mb-mi:first-child{border-top:0}
+.mb-memo .mb-mi.done{color:#999;text-decoration:line-through}
+.mb-ck{width:14px;height:14px;border:1.5px solid #000;border-radius:3px;flex-shrink:0;position:relative}
+.mb-mi.done .mb-ck::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mb-empty{color:#999;font-size:13px;padding:6px 0}
+.mb-more{display:block;text-align:center;font-size:12px;color:var(--berry);margin-top:6px;cursor:pointer}
+/* 商品管理 */
+.mb-ph{display:flex;align-items:center;justify-content:space-between;margin:4px 12px 10px}
+.mb-ph .mb-h2{margin:0;font-size:22px;font-weight:400}
+.mb-ph .mb-a{font-size:13px;cursor:pointer}
+.mb-ph .mb-a.done{color:var(--berry)}
+.mb-flt{display:flex;gap:8px;margin:0 10px 8px}
+.mb-flt select{flex:1;min-width:0;width:auto;appearance:none;-webkit-appearance:none;border:0;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 10px center;border-radius:12px;padding:8px 22px 8px 10px;font:inherit;font-size:12px;color:#000;height:auto;margin:0;outline:none;box-shadow:none}
+.mb-srch{display:block;width:calc(100% - 20px);margin:0 10px 8px;border:0;background:var(--card);border-radius:18px;padding:9px 14px;font:inherit;font-size:13px;color:#000;outline:none;height:auto;box-shadow:none;-webkit-appearance:none}
+.mb-srch::placeholder{color:#999}
+.mb-acts{display:flex;justify-content:space-between;margin:2px 12px 10px;font-size:11.5px;white-space:nowrap}
+.mb-acts span{cursor:pointer}
+.mb-acts .dim{color:#bbb;cursor:default}
+.mb-lower{background:var(--box);min-height:100vh;padding-bottom:8px;margin-bottom:-16px}
+.mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 12px 8px}
+.mb-tile{position:relative;background:#fff;border-radius:12px;overflow:hidden;padding:0 0 10px;cursor:pointer}
+.mb-tile .mb-im{aspect-ratio:1/1;background-color:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:30px 18px 6px}
+.mb-tile .mb-tg{position:absolute;left:0;top:0;font-size:10px;padding:2px 10px;border-radius:12px 0 10px 0;font-weight:700}
+.mb-tg.s-待生成{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #dbcccb}
+.mb-tg.s-待审核{background:#535353;color:#fff}
+.mb-tg.s-待批示{background:#f2b8cc;color:#000}
+.mb-tg.s-待修正{background:#e9dedd;color:#000}
+.mb-tg.s-已批准{background:#fff;color:#999;box-shadow:inset 0 0 0 1px #dbcccb}
+.mb-tile .mb-cb{position:absolute;right:10px;top:10px;width:20px;height:20px;border:1.5px solid #000;border-radius:5px;background:#fff}
+.mb-tile.picked .mb-cb::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mb-tile .mb-nm{text-align:left;font-weight:700;font-size:12px;margin:8px 10px 0;line-height:1.45;height:2.9em;overflow:hidden;word-break:break-all}
+.mb-tile .mb-sk{text-align:right;margin:4px 10px 0;color:#333;font-size:11px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-none{grid-column:1/-1;text-align:center;color:#999;padding:30px 0}
+.mb-pg{display:flex;justify-content:space-between;align-items:center;margin:6px 14px 16px;font-size:12px}
+.mb-pg .dim{color:#bbb}
+.mb-pg span{cursor:pointer}
+.mb-pg .mb-psz{position:relative;display:inline-block}
+.mb-pg .mb-psz select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+/* 侧边菜单 */
+.mb-ov{position:fixed;inset:0;background:rgba(42,24,24,.35);z-index:900;display:none}
+.mb-dw{position:fixed;left:0;top:0;bottom:0;width:76%;background:var(--bg);z-index:901;display:none;flex-direction:column;overflow-y:auto}
+html.mb-open .mb-ov{display:block}
+html.mb-open .mb-dw{display:flex}
+.mb-dw .mb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.mb-dw .mb-hd b{letter-spacing:.3em;font-size:15px;font-weight:400}
+.mb-dw .mb-x{font-size:18px;cursor:pointer}
+.mb-dw .mb-opc{margin:0 12px 12px;background:var(--card);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px}
+.mb-dw .mb-opc .mb-l{color:#777;font-size:11px;margin-bottom:2px}
+.mb-dw .mb-opc input.op{display:block;border:0!important;background:transparent!important;padding:0!important;margin:0!important;font:inherit!important;font-size:13px!important;color:#000!important;width:100%!important;height:auto!important;box-shadow:none!important;outline:none;text-align:left!important}
+.mb-dw .mb-opc input.op:disabled{color:#000!important;-webkit-text-fill-color:#000;opacity:1}
+.mb-dw .mb-arw{cursor:pointer;white-space:nowrap}
+.mb-opx{width:100%;border-top:1px solid var(--box);margin-top:10px;padding-top:6px;display:none}
+.mb-opc.on .mb-opx{display:block}
+.mb-opx div{padding:8px 0;font-size:13px;cursor:pointer}
+.mb-opx .mb-l2{color:#888;font-size:11px;padding:4px 0 2px;cursor:default}
+.mb-dw ul{list-style:none;margin:0;padding:0 12px 20px}
+.mb-dw li{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;font-size:14px;cursor:pointer}
+.mb-dw li i{width:12px;height:12px;border:1.5px solid #000;border-radius:50%;display:block;flex-shrink:0}
+.mb-dw li.on{background:var(--card)}
+.mb-dw li.on i{background:#000}
+.mb-dw li.sub{padding:9px 12px 9px 36px;font-size:13px;color:#555}
+.mb-dw li.sub i{width:8px;height:8px}
+`;
+const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
+
+/* ———————————————— 小工具 */
+const mbEl = (tag, cls, ...ch) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const c of ch) if (c != null) e.append(c); return e; };
+const mbRole = () => { try { const s = JSON.parse(localStorage.getItem('cicibella-online-session|' + EXT.online.url + '|' + EXT.ver) || 'null'); return (s && s.role && s.role.name) || ''; } catch (e) { return ''; } };
+const mbHeart = () => { const m = {X: '#9c555d', P: '#f2b8cc', W: '#fff'}; let r = ''; WS_HG.forEach((row, y) => [...row].forEach((c, x) => { if (m[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${m[c]}"/>`; })); return `<svg width="27" height="24" viewBox="0 0 9 8">${r}</svg>`; };
+const mbLeave = async href => { if (S.dirty && !(await confirmBox('尚未保存', '当前修改还没有保存，确定离开？', '离开'))) return; S.dirty = false; location.hash = href; };
+
+/* ———————————————— 顶栏、侧边菜单（画好原本的顶栏之后加上去） */
+const mbShell0 = shell;
+shell = function () {
+  const r = mbShell0.apply(this, arguments);
+  const top = mbEl('div', 'mb-top'), menu = mbEl('span', 'mb-menu', '☰'), role = mbEl('span', 'mb-op', mbRole());
+  top.append(menu, mbEl('b', null, 'CICIBELLA'), role);
+  const ov = mbEl('div', 'mb-ov'), dw = mbEl('div', 'mb-dw');
+  const open = on => document.documentElement.classList.toggle('mb-open', on);
+  menu.onclick = () => { mbDrawMenu(); open(true); };
+  ov.onclick = () => open(false);
+  document.body.prepend(top);
+  document.body.append(ov, dw);
+  return r;
+};
+function mbDrawMenu() {
+  const dw = document.querySelector('.mb-dw'); if (!dw) return;
+  const close = () => document.documentElement.classList.remove('mb-open');
+  const x = mbEl('span', 'mb-x', '✕'); x.onclick = close;
+  // 操作人：用原本顶栏的那个输入框（权限设定的变灰、必填照旧）
+  const opc = mbEl('div', 'mb-opc'), inp = document.querySelector('header.top input.op') || document.querySelector('.mb-opc input.op');
+  const opBox = mbEl('div', null, mbEl('div', 'mb-l', '操作人')); opBox.style.flex = '1'; opBox.style.minWidth = '0';
+  if (inp) opBox.append(inp);
+  const arw = mbEl('span', 'mb-arw', '{ ▾ }'), opx = mbEl('div', 'mb-opx');
+  arw.onclick = () => {
+    const on = !opc.classList.contains('on');
+    opc.classList.toggle('on', on); arw.textContent = on ? '{ ▴ }' : '{ ▾ }';
+    if (!on) return;
+    opx.innerHTML = '';
+    const pop = document.querySelector('header.top .tpop');
+    if (pop) for (const c of pop.children) {
+      if (c.tagName === 'A') { const d = mbEl('div', null, '{ ' + c.textContent.trim() + ' }'); d.onclick = () => { close(); c.click(); }; opx.append(d); }
+      else if (c.textContent.trim()) opx.append(mbEl('div', 'mb-l2', c.textContent.trim()));
+    }
+  };
+  opc.append(opBox, arw, opx);
+  const {page} = route(), k = NAV_OF[page] || page;
+  const ul = mbEl('ul');
+  const li = (key, label, sub) => { const l = mbEl('li', (sub ? 'sub' : '') + (key === k || (sub && key === page) ? ' on' : ''), mbEl('i'), label); l.onclick = () => { close(); mbLeave('#/' + key); }; return l; };
+  for (const [key, label, subs] of MENU) { ul.append(li(key, label)); if (subs) for (const [sk, st] of subs) ul.append(li(sk, st, true)); }
+  if (page === 'series') for (const l of ul.children) if (!l.classList.contains('sub')) l.classList.remove('on');
+  dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, 'CICIBELLA'), x), opc, ul);
+}
+
+/* ———————————————— 首页 */
+const MB_TARGET = {'待生成': s => go('product', s.path), '待修正': s => go('revise', s.path), '待审核': s => go('review', s.path), '待批示': s => go('approve', s.path)};
+let MB_TIMER = 0;
+PAGES.home = async el => {
+  clearInterval(MB_TIMER);
+  const root = mbEl('div', 'mb');
+  // 最新：最后一个批示好的商品
+  let last = null;
+  for (const [p, e] of Object.entries(S.data.skus || {})) for (const g of (e.log || [])) if (g.to === '已批准' && (!last || g.time > last.time)) last = {p, time: g.time};
+  if (last) { const s = skuBy(last.p); if (s) root.append(mbEl('div', 'mb-notice', mbEl('span', 'mb-tag', '最新'), mbEl('span', 'mb-nt', `${s.short}　已批示　${String(last.time).slice(0, 10).replace(/-/g, '/')}`))); }
+  // 轮播：小房间（翻面是待修正）、待生成、待审核、待批示
+  const listOf = st => S.skus.filter(s => stOf(s) === st);
+  const listSlide = (st, cls) => {
+    const list = listOf(st), l = mbEl('div', 'mb-l');
+    for (const s of list) { const r = mbEl('div', 'mb-r', mbEl('b', null, s.short), mbEl('span', null, oneline(s.code))); r.onclick = e => { e.stopPropagation(); MB_TARGET[st](s); }; l.append(r); }
+    return mbEl('div', 'mb-sl' + (cls ? ' ' + cls : ''), mbEl('div', 'mb-t', st), l, mbEl('div', 'mb-n', String(list.length)));
+  };
+  const car = mbEl('div', 'mb-car');
+  const s0 = mbEl('div', 'mb-slide'), room = mbEl('div', 'mb-room'), cv = document.createElement('canvas');
+  const nFix = listOf('待修正').length;
+  const cap = mbEl('span', 'mb-cap', '待修正 ', mbEl('b', null, String(nFix)), ' 件 ── 点进小房间');
+  room.append(cv, cap);
+  const flip = mbEl('div', 'mb-flip', listSlide('待修正', 'pk'));
+  const fb = mbEl('div', 'mb-fb'); fb.innerHTML = mbHeart(); flip.append(fb);
+  room.onclick = () => { s0.classList.add('flip'); };
+  fb.onclick = e => { e.stopPropagation(); s0.classList.remove('flip'); };
+  s0.append(room, flip);
+  const slides = [s0, ...[['待生成'], ['待审核', 'dk'], ['待批示']].map(([st, c]) => { const d = mbEl('div', 'mb-slide'); d.append(listSlide(st, c)); return d; })];
+  const cl0 = slides[0].cloneNode(true), clN = slides[slides.length - 1].cloneNode(true);  // 头尾各接一张复制的，让最后一张往前接回第一张（一直照顺序转）
+  car.append(clN, ...slides, cl0);
+  const dots = mbEl('div', 'mb-dots'), dl = slides.map((_, i) => { const d = mbEl('i'); d.onclick = () => goSlide(i); return d; }); dots.append(...dl);
+  let cur = 0, hold = false, settle = 0;
+  const step = () => slides[0].offsetWidth + 20, N = slides.length;
+  const mark = i => { cur = i; dl.forEach((d, j) => d.classList.toggle('on', j === cur)); };
+  const jump = pos => { car.style.scrollSnapType = 'none'; car.scrollLeft = pos * step(); car.offsetWidth; car.style.scrollSnapType = ''; };
+  const goSlide = i => { const pos = i + 1; mark((i + N) % N); car.scrollTo({left: pos * step(), behavior: 'smooth'}); };
+  mark(0);
+  car.addEventListener('scroll', () => {
+    if (!step()) return;
+    const pos = Math.round(car.scrollLeft / step()); mark(((pos - 1) % N + N) % N);
+    clearTimeout(settle); settle = setTimeout(() => { const p2 = Math.round(car.scrollLeft / step()); if (p2 === 0) jump(N); else if (p2 === N + 1) jump(1); }, 140);
+  }, {passive: true});
+  car.addEventListener('touchstart', () => { hold = true; }, {passive: true});
+  car.addEventListener('touchend', () => { hold = false; }, {passive: true});
+  MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden) return; goSlide(cur + 1); }, 5000);
+  let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
+  root.append(car, dots);
+  // 四个数字
+  const stat = mbEl('div', 'mb-stat');
+  [['待生成', 1], ['待修正', 0], ['待审核', 2], ['待批示', 3]].forEach(([st, idx]) => {
+    const n = listOf(st).length, d = mbEl('div', 'mb-st' + (n === 0 ? ' zero' : st === '待批示' ? ' hot' : ''), mbEl('div', 'mb-sn', String(n)), mbEl('div', 'mb-sl2', st));
+    d.onclick = () => { goSlide(idx); if (st === '待修正') s0.classList.add('flip'); };
+    stat.append(d);
+  });
+  root.append(stat);
+  // 复制提示词
+  root.append(mbEl('div', 'mb-card', mbEl('div', 'mb-h3', '复制提示词'), mbEl('div', 'mb-btns', ...COPY_PROMPTS.map(([k, t]) => { const b = mbEl('span', 'mb-b' + (k === '生成' ? ' on' : ''), `｛ ${k} ｝`); b.onclick = () => navigator.clipboard.writeText(t).then(() => toast(`已复制「${k}」提示词`), () => toast('复制失败')); return b; }))));
+  // 备忘录
+  const memo = mbEl('div', 'mb-card');
+  let all = false;
+  const drawMemo = () => {
+    const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = '新增待办，回车保存';
+    const add = act(async () => { const t = inp.value.trim(); if (!t) return; S.data.memos.unshift({id: Date.now().toString(36), text: t, done: false, created: fmtTime()}); await saveData(); drawMemo(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
+    const ab = mbEl('span', 'mb-b', '｛新增｝'); ab.style.flex = '0 0 70px'; ab.onclick = add;
+    const items = [...S.data.memos.filter(m => !m.done), ...S.data.memos.filter(m => m.done)];
+    const list = mbEl('div', 'mb-memo');
+    for (const m of (all ? items : items.slice(0, 3))) { const r = mbEl('div', 'mb-mi' + (m.done ? ' done' : ''), mbEl('span', 'mb-ck'), m.text); r.onclick = act(async () => { m.done = !m.done; m.doneAt = m.done ? fmtTime() : ''; await saveData(); drawMemo(); }); list.append(r); }
+    if (!items.length) list.append(mbEl('div', 'mb-empty', '没有待办事项'));
+    memo.replaceChildren(mbEl('div', 'mb-h3', '备忘录 ', mbEl('span', 'mb-cnt', String(S.data.memos.filter(m => !m.done).length))), mbEl('div', 'mb-in', inp, ab), list);
+    if (items.length > 3) { const mo = mbEl('span', 'mb-more', all ? '收起 〈' : '展开全部 〉'); mo.onclick = () => { all = !all; drawMemo(); }; memo.append(mo); }
+  };
+  drawMemo();
+  root.append(memo);
+  el.append(root);
+  // 小房间：房间图＋物件，画成正方形
+  const draw = async () => {
+    let img;
+    try { const u = await objURL(WS_ROOM_PATH); img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; }); }
+    catch (e) { img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = WS_ROOM_IMG; }); }
+    let items = [];
+    try { items = window.WS_IT_LAST ? WS_IT_LAST.r : await wsLoadItems(); } catch (e) {}
+    const paint = () => {
+      const w = room.clientWidth; if (!w) return;
+      const dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr);
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      const s = Math.max(cv.width / img.width, cv.height / img.height), iw = img.width * s, ih = img.height * s, x0 = (cv.width - iw) / 2, y0 = (cv.height - ih) / 2;
+      g.drawImage(img, x0, y0, iw, ih);
+      const u = iw / (img.src === WS_ROOM_IMG ? 1002 : img.width);
+      for (const t of items) { if (t.sh) g.drawImage(t.sh, x0 + t.x * u, y0 + (t.y + 10) * u, t.sh.width * u, t.sh.height * u); g.drawImage(t.img, x0 + t.x * u, y0 + t.y * u, t.img.width * u, t.img.height * u); }
+      for (const c of car.querySelectorAll('canvas')) if (c !== cv) { c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); }
+    };
+    paint(); requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(() => draw().catch(() => {}));
+};
+
+/* ———————————————— 商品管理 */
+PAGES.products = async el => {
+  const f = S.pf = S.pf || {cat: '', st: '', q: '', size: 10, page: 1};
+  f.type = f.type || ''; f.size = f.size || 10; f.page = f.page || 1;
+  const sel = S.psel = S.psel || new Set();
+  for (const p of [...sel]) if (!skuBy(p)) sel.delete(p);
+  const typeOf = s => { const it = mfind(s.master, /^商品类别/); return it && !isBlank(it.value) ? oneline(it.value) : ''; };
+  const opt = (v, t, on) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (on) o.selected = true; return o; };
+  const catSel = document.createElement('select'); catSel.append(opt('', '全部分类'), ...[...new Set(S.skus.map(s => s.cat))].map(c => opt(c, catOf(c).label, f.cat === c)));
+  const typeSel = document.createElement('select');
+  const fillTypes = () => {
+    const types = [...new Set(S.skus.filter(s => !catSel.value || s.cat === catSel.value).map(typeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+    const series = [...new Set(S.skus.filter(s => !catSel.value || s.cat === catSel.value).flatMap(s => s.sharedDirs))].sort((a, b) => seriesName(a).localeCompare(seriesName(b), 'ja'));
+    if (f.type && !types.includes(f.type) && !series.some(p => 'series:' + p === f.type)) f.type = '';
+    typeSel.innerHTML = ''; typeSel.append(opt('', '全部类别'), ...types.map(x => opt(x, x, x === f.type)));
+    if (series.length) { const g = document.createElement('optgroup'); g.label = '系列'; g.append(...series.map(p => opt('series:' + p, seriesName(p), 'series:' + p === f.type))); typeSel.append(g); }
+  };
+  const stSel = document.createElement('select'); stSel.append(opt('', '全部状态'), ...STATUSES.map(s => opt(s, s, f.st === s)));
+  const q = document.createElement('input'); q.type = 'search'; q.className = 'mb-srch'; q.placeholder = '搜索商品名、SKU、JAN'; q.value = f.q;
+  const mg = mbEl('span', 'mb-a'), acts = mbEl('div', 'mb-acts'), grid = mbEl('div', 'mb-grid'), pg = mbEl('div', 'mb-pg');
+  const bb = mbEl('span'), nw = mbEl('span', null, '{ 新增商品 }'), im = mbEl('span', null, '{ 导入AI结果 }');
+  nw.onclick = () => go('new'); im.onclick = () => importDialog();
+  bb.onclick = act(async () => { const list = S.skus.filter(s => sel.has(s.path)); if (!list.length) return; await bundleMenu(list); });
+  acts.append(nw, bb, im);
+  const manage = () => !!S.mbManage;
+  const upd = () => {
+    mg.textContent = manage() ? '{ 完成 }' : '{ 商品管理 }'; mg.classList.toggle('done', manage());
+    acts.style.display = manage() ? '' : 'none';
+    bb.textContent = sel.size ? `{ 生成AI资料包（已选 ${sel.size}）}` : '{ 生成AI资料包（先勾选商品）}';
+    bb.className = sel.size ? '' : 'dim';
+  };
+  mg.onclick = () => { S.mbManage = !manage(); draw(); };
+  const draw = () => {
+    f.cat = catSel.value; f.st = stSel.value; f.q = q.value.trim(); f.type = typeSel.value;
+    const inType = s => !f.type || (f.type.startsWith('series:') ? s.sharedDirs.includes(f.type.slice(7)) : typeOf(s) === f.type);
+    const list = sortProducts(S.skus.filter(s => (!f.cat || s.cat === f.cat) && inType(s) && (!f.st || stOf(s) === f.st) && (!f.q || hitQ(s, f.q))));
+    const pages = Math.max(1, Math.ceil(list.length / f.size)); if (f.page > pages) f.page = pages; if (f.page < 1) f.page = 1;
+    const shown = list.slice((f.page - 1) * f.size, f.page * f.size);
+    grid.innerHTML = '';
+    for (const s of shown) {
+      const st = stOf(s), pic = mbEl('div', 'mb-im');
+      if (s.previews[0]) objURL(s.previews[0]).then(u => { pic.style.backgroundImage = `url("${u}")`; }).catch(() => {});
+      const t = mbEl('div', 'mb-tile' + (sel.has(s.path) ? ' picked' : ''), pic, mbEl('span', 'mb-tg s-' + st, st), manage() ? mbEl('span', 'mb-cb') : null, mbEl('div', 'mb-nm', s.short), mbEl('div', 'mb-sk', oneline(s.code)));
+      t.onclick = () => { if (!manage()) { go('product', s.path); return; } if (sel.has(s.path)) sel.delete(s.path); else sel.add(s.path); t.classList.toggle('picked', sel.has(s.path)); upd(); };
+      grid.append(t);
+    }
+    if (!list.length) grid.append(mbEl('div', 'mb-none', '没有符合条件的商品'));
+    // 分页
+    pg.innerHTML = '';
+    const sz = document.createElement('select'); sz.append(...[10, 20, 50, 100].map(n => opt(String(n), String(n), n === f.size)));
+    sz.onchange = () => { f.size = +sz.value; f.page = 1; draw(); };
+    const szw = mbEl('span', 'mb-psz', `每页 ${f.size} 条 ▾`, sz);
+    const prev = mbEl('span', f.page > 1 ? '' : 'dim', '{上一页}'), next = mbEl('span', f.page < pages ? '' : 'dim', '{下一页}');
+    prev.onclick = () => { if (f.page > 1) { f.page--; draw(); window.scrollTo(0, 0); } };
+    next.onclick = () => { if (f.page < pages) { f.page++; draw(); window.scrollTo(0, 0); } };
+    pg.append(mbEl('span', null, `共 ${list.length} 条 · `, szw), mbEl('span', null, prev, `　${f.page} / ${pages}　`, next));
+    pg.style.display = list.length ? '' : 'none';
+    upd();
+  };
+  fillTypes();
+  catSel.onchange = () => { fillTypes(); f.page = 1; draw(); };
+  typeSel.onchange = stSel.onchange = () => { f.page = 1; draw(); };
+  q.addEventListener('input', () => { f.page = 1; draw(); });
+  el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), mg), mbEl('div', 'mb-flt', catSel, typeSel, stSel), q, acts, mbEl('div', 'mb-lower', grid, pg)));
+  draw();
+};
+}
