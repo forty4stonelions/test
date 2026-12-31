@@ -277,7 +277,11 @@ html.mob #main > section.prod-h{border-radius:0!important;margin-bottom:0!import
 /* 四个小分页：底线款，颜色用 K 的（选中＝黑字＋莓色底线 #9c555d；没选＝灰字 #535353 淡一点；分隔线＝页面底色 #e3d3d3） */
 html.mob .mb-tabs{display:flex;margin:12px 0 0;background:#fbf7f6;padding:0 8px;border-bottom:1px solid #e3d3d3}
 html.mob .mb-tabs span{flex:1;text-align:center;padding:14px 0 11px;font-size:14px;color:#535353;opacity:.6;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
-html.mob .mb-tabs span.on{color:#000;opacity:1;border-bottom-color:#f2b8cc}
+html.mob .mb-tabs span.on{color:#000;opacity:1}
+/* 选中的分页：字后面一块实色粉色圆角块；点别的分页时，这一块被「吸」过去（形状整个跟着变，画在 svg 里） */
+html.mob .mb-tabs{position:relative}
+html.mob .mb-tabs span{position:relative;z-index:1;transition:color .15s,opacity .15s}
+html.mob .mb-tabs svg.mb-blob{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
 html.mob #main > section.panel.mb-tabp{margin:0!important;border-radius:0!important;min-height:60vh}
 html.mob #main > section.panel.mb-tabp.mb-hide{display:none!important}
 html.mob #main > section.panel.mb-tabp > .panel-h .panel-t{display:none!important}
@@ -360,9 +364,8 @@ html.mob .mb-tabp .ws-rec .ws-fls{display:none!important}
 html.mob .mb-tabp .ws-rec .ws-win{display:block!important;margin-top:14px!important;margin-bottom:30px!important}
 html.mob .mb-tabp .skufiles .ws-fls{display:none!important}
 html.mob .mb-tabp .skufiles{display:block!important}
-html.mob .mb-tabp .skufiles .sf{display:flex!important;flex-direction:column;margin-top:14px!important;margin-bottom:30px!important}
-html.mob .mb-tabp .skufiles .sf .sf-h .btn{display:inline-flex!important;order:9;align-self:center;margin:14px 0 0!important;min-width:58px!important;padding:0 16px!important;white-space:nowrap}
-html.mob .mb-tabp .skufiles ~ .mb-btm{display:none!important}
+/* 文件：文件夹用一行下拉选单来选（样子跟商品管理页的筛选框一样），一次看一个文件夹；「上传」只有一个，在框外面最下面 */
+html.mob .mb-tabp .skufiles .mb-recsel{display:block;width:100%;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:0;border-radius:12px;padding:8px 26px 8px 12px;margin:2px 0 26px;font:inherit;font-size:13px;color:#000;background:#f1e9e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 12px center}
 /* 记录的页码：小小的「< 1/2 >」，接在这一页最后一笔的小字那一行最右边；各框自己翻页 */
 html.mob .mb-tabp .ws-rec .mb-rf .mb-rpg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#000}
 html.mob .mb-tabp .ws-rec .mb-rpg span{cursor:pointer;padding:0 2px}
@@ -370,6 +373,8 @@ html.mob .mb-tabp .ws-rec .mb-rpg .dim{color:#bbb;cursor:default}
 html.mob .mb-tabp .ws-rec .mb-rpg b{font-weight:400;cursor:default}
 html.mob .mb-tabp .ws-rec .mb-ri.mb-end{border-bottom:0}
 html.mob .mb-tabp .ws-rec .mb-ri.mb-end{padding-bottom:2px}
+/* 翻到哪一页，那一页的第一笔上面都一样窄 */
+html.mob .mb-tabp .ws-rec .mb-ri.mb-first{padding-top:4px}
 
 /* 商品图不只一张时：左右滑着看，每张都是整个宽度 */
 html.mob section.prod-h > .pv{justify-content:flex-start!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -730,13 +735,65 @@ function mbRecList(w) {
   const pg = document.createElement('span'); pg.className = 'mb-rpg';
   const prev = document.createElement('span'), next = document.createElement('span'), num = document.createElement('b'); prev.textContent = '<'; next.textContent = '>'; pg.append(prev, num, next);
   const show = () => {
-    let last = null;
-    items.forEach((it, i) => { const on = i >= (cur - 1) * per && i < cur * per; it.style.display = on ? '' : 'none'; it.classList.remove('mb-end'); if (on) last = it; });
+    let last = null, first = null;
+    items.forEach((it, i) => { const on = i >= (cur - 1) * per && i < cur * per; it.style.display = on ? '' : 'none'; it.classList.remove('mb-end', 'mb-first'); if (on) { last = it; if (!first) first = it; } });
+    if (first) first.classList.add('mb-first');
     if (last) { last.classList.add('mb-end'); let f = last.querySelector('.mb-rf'); if (!f) { f = mk('mb-rf'); last.append(f); } f.append(pg); }
     num.textContent = cur + '/' + pages; prev.className = cur > 1 ? '' : 'dim'; next.className = cur < pages ? '' : 'dim';
   };
   prev.onclick = () => { if (cur > 1) { cur--; show(); } }; next.onclick = () => { if (cur < pages) { cur++; show(); } };
   show();
+}
+// —— 分页的粉色块：平时是圆角块；t 从 0 到 1 是从第 i 个分页被吸到第 j 个分页（整个轮廓一笔画成，不用滤镜，iPhone 上不走样）
+const mbBlobBox = (bar, sp) => { const rg = document.createRange(); rg.selectNodeContents(sp); const r = rg.getBoundingClientRect(), b = bar.getBoundingClientRect(); return {cx: r.left + r.width / 2 - b.left, cy: r.top + r.height / 2 - b.top, w: r.width + 24, h: 30}; };
+function mbBlobPath(t, A0, B0) {
+  const R0 = 10, cl = x => Math.max(0, Math.min(1, x)), lerp = (a, b, k) => a + (b - a) * k, eo = k => 1 - Math.pow(1 - k, 3), eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, back = k => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  const rr = (l, r, cy, h, rad) => { const tp = cy - h / 2, b = cy + h / 2, q = Math.min(rad, h / 2, (r - l) / 2); return `M${l},${tp + q}A${q},${q} 0 0 1 ${l + q},${tp}L${r - q},${tp}A${q},${q} 0 0 1 ${r},${tp + q}L${r},${b - q}A${q},${q} 0 0 1 ${r - q},${b}L${l + q},${b}A${q},${q} 0 0 1 ${l},${b - q}Z`; };
+  if (t <= 0) return {d: rr(A0.cx - A0.w / 2, A0.cx + A0.w / 2, A0.cy, A0.h, R0), flip: false};
+  if (t >= 1) return {d: rr(B0.cx - B0.w / 2, B0.cx + B0.w / 2, B0.cy, B0.h, R0), flip: false};
+  const dir = B0.cx > A0.cx ? 1 : -1, A = {...A0, cx: A0.cx * dir}, B = {...B0, cx: B0.cx * dir};  // 往左的时候整个镜像来算
+  const cy = A.cy, h = A.h, p1 = eo(cl(t / 0.3)), p2 = eio(cl((t - 0.14) / 0.46)), p3 = eio(cl((t - 0.46) / 0.38)), p4 = cl((t - 0.84) / 0.16), m = cl(Math.sin(Math.PI * cl(t / 0.84)) * 1.8);
+  const wob = p4 > 0 ? Math.sin(p4 * Math.PI * 2) * (1 - p4) * 0.08 : 0;
+  // 头：从原来那块的边上冒出来的一滴，飞到目标，长成整块，到位晃一下
+  const hc = lerp(A.cx + A.w / 2, B.cx, p1), hw = lerp(9, B.w, cl(back(p2))) * (1 + wob), hh = lerp(h * 0.3, B.h, p2) * (1 - wob * 1.3);
+  let r1 = hc - hw / 2; const r2 = hc + hw / 2;
+  // 尾巴：原来那块，变矮变短，最后被扯进头里
+  const hl = h * (1 - 0.4 * p2) * (1 - 0.55 * p3), l1 = lerp(A.cx - A.w / 2, r1, p3), l2 = lerp(A.cx + A.w / 2, r1, p3);
+  if (t > 0.84 || l2 - l1 < 3) return {d: rr(Math.min(l1, r1), r2, cy, hh, lerp(R0, hh / 2, m)), flip: dir < 0};
+  if (r1 < l2) r1 = l2;
+  const G = r1 - l2, nh = Math.min(hl, hh) * lerp(0.75, 0.28, cl(G / 60)), mx = (l2 + r1) / 2, g = G * 0.3;
+  const ql = Math.min(lerp(R0, hl / 2, m), hl / 2, (l2 - l1) / 2), qr = Math.min(lerp(R0, hh / 2, m), hh / 2, (r2 - r1) / 2);
+  const tl = cy - hl / 2, bl = cy + hl / 2, tr = cy - hh / 2, br = cy + hh / 2, tn = cy - nh / 2, bn = cy + nh / 2;
+  const top = G > 1 ? `C${l2 + g},${tl} ${mx - g},${tn} ${mx},${tn}C${mx + g},${tn} ${r1 - g},${tr} ${r1},${tr}` : `L${r1},${tr}`;
+  const bot = G > 1 ? `C${r1 - g},${br} ${mx + g},${bn} ${mx},${bn}C${mx - g},${bn} ${l2 + g},${bl} ${l2},${bl}` : `L${l2},${bl}`;
+  return {d: `M${l1},${tl + ql}A${ql},${ql} 0 0 1 ${l1 + ql},${tl}L${l2},${tl}${top}L${r2 - qr},${tr}A${qr},${qr} 0 0 1 ${r2},${tr + qr}L${r2},${br - qr}A${qr},${qr} 0 0 1 ${r2 - qr},${br}L${r1},${br}${bot}L${l1 + ql},${bl}A${ql},${ql} 0 0 1 ${l1},${bl - ql}Z`, flip: dir < 0};
+}
+function mbBlobDraw(bar, t, i, j) {
+  const sps = [...bar.querySelectorAll(':scope > span')]; if (!sps[i] || !sps[j] || !bar.offsetWidth) return;
+  let svg = bar.querySelector(':scope > svg.mb-blob');
+  if (!svg) { const NS = 'http://www.w3.org/2000/svg'; svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'mb-blob'); const pe = document.createElementNS(NS, 'path'); pe.setAttribute('fill', '#f2b8cc'); svg.append(pe); bar.append(svg); }
+  const pe = svg.firstChild, r = mbBlobPath(t, mbBlobBox(bar, sps[i]), mbBlobBox(bar, sps[j]));
+  if (pe.getAttribute('d') !== r.d) pe.setAttribute('d', r.d);
+  if (r.flip) pe.setAttribute('transform', 'scale(-1,1)'); else pe.removeAttribute('transform');
+}
+let mbPSel = '', mbPAnim = null;  // mbPSel：哪个分页的字是黑的；mbPAnim：正在吸过去的那一次
+function mbTabGo(name) {
+  const bar = document.querySelector('#main > .mb-tabs'); if (!bar) return;
+  const names = [...bar.querySelectorAll(':scope > span')].map(x => x.textContent);
+  if (mbPAnim) { mbPTab = mbPSel = mbPAnim.to; mbPAnim = null; }
+  const i = names.indexOf(mbPTab), j = names.indexOf(name);
+  if (j < 0 || i === j) return;
+  if (i < 0 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { mbPTab = mbPSel = name; mbProductFix(); return; }
+  const an = mbPAnim = {to: name, t0: performance.now()}, D = 420;
+  const step = now => {
+    if (mbPAnim !== an) return;
+    const b = document.querySelector('#main > .mb-tabs'); if (!b) { mbPAnim = null; return; }
+    const t = Math.max(0, Math.min(1, (now - an.t0) / D));
+    mbBlobDraw(b, t, i, j);
+    if (t >= 0.55 && mbPSel !== name) { mbPSel = name; [...b.querySelectorAll(':scope > span')].forEach(x => x.classList.toggle('on', x.textContent === name)); }
+    if (t < 1) requestAnimationFrame(step); else { mbPAnim = null; mbPTab = mbPSel = name; mbProductFix(); }  // 吸到位了才换下面的内容
+  };
+  requestAnimationFrame(step);
 }
 function mbProductFix() {
   if (!MB_ON) return;
@@ -744,7 +801,7 @@ function mbProductFix() {
   if (page !== 'product') return;
   const main = document.querySelector('#main'), cr = main && main.querySelector(':scope > .crumb'), head = main && main.querySelector(':scope > section.prod-h');
   if (!cr || !head) return;
-  if (location.hash !== mbPKey) { mbPKey = location.hash; mbPOpen = false; mbPTab = ''; }
+  if (location.hash !== mbPKey) { mbPKey = location.hash; mbPOpen = false; mbPTab = ''; mbPSel = ''; mbPAnim = null; }
   // —— 面包屑、{ 管理商品 }、四个按钮（权限：不显示的不画，变灰的画出来但按不了）
   let wrap = cr.querySelector(':scope > .mb-cr');
   if (!wrap) { wrap = mbEl('span', 'mb-cr'); wrap.append(...cr.childNodes); cr.append(wrap); }
@@ -771,21 +828,36 @@ function mbProductFix() {
   const tsig = secs.map(x => x.name).join('|');
   if (bar.dataset.sig !== tsig) {
     bar.dataset.sig = tsig;
-    bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => { mbPTab = x.name; mbProductFix(); }; return sp; }));
+    bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => mbTabGo(x.name); return sp; }));
   }
-  if (!secs.some(x => x.name === mbPTab)) mbPTab = secs[0].name;
-  secs.forEach((x, i) => { x.sec.classList.add('mb-tabp'); x.sec.classList.toggle('mb-hide', x.name !== mbPTab); bar.children[i].classList.toggle('on', x.name === mbPTab); });
+  if (!secs.some(x => x.name === mbPTab)) { mbPTab = secs[0].name; mbPAnim = null; }
+  if (!mbPAnim) mbPSel = mbPTab;
+  const tabSp = [...bar.querySelectorAll(':scope > span')];
+  secs.forEach((x, i) => { x.sec.classList.add('mb-tabp'); x.sec.classList.toggle('mb-hide', x.name !== mbPTab); if (tabSp[i]) tabSp[i].classList.toggle('on', x.name === mbPSel); });
+  if (!mbPAnim) { const k = secs.findIndex(x => x.name === mbPTab); mbBlobDraw(bar, 0, k, k); }
   for (const {sec} of secs) {
     const pb = sec.querySelector(':scope > .panel-b'); if (!pb) continue;
-    // 主档的「编辑」：放到这一页最下面、居中（按的是原本那一颗；权限照原本那一颗）
-    const orig = sec.querySelector(':scope > .panel-h .ph .btn:not(.ws-fup)'); let btm = pb.querySelector(':scope > .mb-btm');
+    // 主档的「编辑」、文件的「上传」：放到这一页最下面、居中（按的是原本那一颗；权限、有没有这颗都照原本那一颗）
+    const orig = sec.querySelector(':scope > .panel-h .ph .btn'); let btm = pb.querySelector(':scope > .mb-btm');
     if (!orig) { if (btm) btm.remove(); }
     else {
-      if (!btm) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn ghost sm'; nb.textContent = orig.textContent.trim(); nb.onclick = () => { const o = sec.querySelector(':scope > .panel-h .ph .btn:not(.ws-fup)'); if (o) o.click(); }; btm = mbEl('div', 'mb-btm', nb); pb.append(btm); }
+      if (!btm) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn ghost sm'; nb.textContent = orig.textContent.trim(); nb.onclick = () => { const o = sec.querySelector(':scope > .panel-h .ph .btn'); if (o) o.click(); }; btm = mbEl('div', 'mb-btm', nb); pb.append(btm); }
+      if (btm.parentElement.lastElementChild !== btm) pb.append(btm);
       const nb = btm.querySelector('.btn'), off = mbGrayEl(orig); nb.classList.toggle('mb-off', off); if (nb.disabled !== off) nb.disabled = off;
+      const hid = orig.style.display === 'none' || orig.classList.contains('perm-hide') ? 'none' : ''; if (btm.style.display !== hid) btm.style.display = hid;  // 这个文件夹不能上传（或没有上传权限）就不出现
     }
-    // 文件：每个文件夹一个框，全部排出来
-    for (const f of pb.querySelectorAll('.skufiles > .sf:not(.ws-on)')) f.classList.add('ws-on');
+    // 文件：文件夹改用一行下拉选单来选（选了以后按的是原本清单里的那一项）
+    const sk = pb.querySelector('.skufiles');
+    if (sk) {
+      const ls = [...sk.querySelectorAll(':scope > .ws-fls > div')], osig = ls.map(d => d.textContent).join('|');
+      let sel = sk.querySelector(':scope > select.mb-recsel');
+      if (!ls.length) { if (sel) sel.remove(); }
+      else {
+        if (!sel) { sel = document.createElement('select'); sel.className = 'mb-recsel'; sel.onchange = () => { const d = sk.querySelectorAll(':scope > .ws-fls > div')[+sel.value]; if (d) d.click(); }; sk.prepend(sel); }
+        if (sel.dataset.sig !== osig) { sel.dataset.sig = osig; sel.replaceChildren(...ls.map((d, i) => { const o = document.createElement('option'), nm = d.querySelector('span'), n = d.querySelector('small'); o.value = String(i); o.textContent = (nm ? nm.textContent : d.textContent) + (n ? '（' + n.textContent + '）' : ''); return o; })); }
+        const on = ls.findIndex(d => d.classList.contains('on')); if (on >= 0 && sel.value !== String(on)) sel.value = String(on);
+      }
+    }
     // 记录：每一笔改成三行，各框自己翻页
     for (const w of pb.querySelectorAll('.ws-rec .ws-win')) mbRecList(w);
     // 文案：状态后面写版本（从文案档名里的 _v1.0_ 取）
