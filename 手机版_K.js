@@ -385,6 +385,81 @@ html.mob section.prod-h > .pv .pv-none{width:100%}
 html.mob .mb-pacts span.mb-off,html.mob .mb-tabp .mb-btm .btn.mb-off{opacity:.45;pointer-events:none}
 .mb-dw li.mb-navoff{opacity:.45}
 .mb-ft2 div.mb-off{opacity:.45;pointer-events:none}
+
+/* —— 人工审核／主管批示（手机）—— */
+html.mob .phead.mb-rvh{display:flex!important;align-items:baseline;justify-content:space-between;margin:4px 12px 10px!important;padding:0!important}
+html.mob .phead.mb-rvh h1{margin:0!important;font-size:22px!important;font-weight:400!important}
+html.mob .phead.mb-rvh .mb-qn{font-size:12px;color:#535353}
+/* 待审核的商品：不再是一长列清单，改成一行下拉选单（样子跟商品管理页的筛选框一样），内容不会被挤下去 */
+html.mob .qgrid.mb-rv .qlist{display:none!important}
+html.mob .qgrid.mb-rv{display:block!important}
+html.mob #main > select.mb-qsel{display:block;width:calc(100% - 20px);box-sizing:border-box;margin:0 10px 10px;appearance:none;-webkit-appearance:none;border:0;border-radius:12px;padding:9px 26px 9px 12px;font:inherit;font-size:13px;color:#000;background:#fbf7f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 12px center}
+/* 商品那一块：平的，商品名＋状态，下面一行说明，再下面两个按钮 */
+html.mob .qgrid.mb-rv .qmain > section.panel{margin:0!important;border-radius:0!important}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h{display:block!important;height:auto!important;min-height:0!important;padding:16px 20px 14px!important;border:0!important}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h .panel-t{display:inline!important;font-size:18px!important;line-height:1.4;margin-right:8px;word-break:break-all}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h .st{display:inline-block!important;vertical-align:2px}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h .muted{display:block!important;margin:6px 0 0!important;font-size:13px;line-height:1.6}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h .sp{display:none!important}
+html.mob .qgrid.mb-rv .qmain > section.panel > .panel-h .btn{margin:12px 16px 0 0!important;min-width:58px!important;padding:0 16px!important;white-space:nowrap}
+/* 下面四块改成四个分页 */
+html.mob .qgrid.mb-rv .rv-grid{display:block!important}
+html.mob .qgrid.mb-rv .rv-main,html.mob .qgrid.mb-rv .rv-side{display:block!important;height:auto!important;max-height:none!important;position:static!important}
+html.mob .qgrid.mb-rv section.panel.mb-tabp{display:block!important;margin:0!important;border-radius:0!important;min-height:60vh;height:auto!important;max-height:none!important;overflow:visible!important}
+html.mob .qgrid.mb-rv section.panel.mb-tabp.mb-hide{display:none!important}
+html.mob .qgrid.mb-rv section.panel.mb-tabp > .panel-h{display:none!important}
+html.mob .qgrid.mb-rv section.panel.mb-tabp > .panel-b{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:10px 16px 22px!important}
+html.mob .qgrid.mb-rv .mb-cap{font-size:12px;color:#535353;opacity:.75;margin:0 0 4px;letter-spacing:.06em}
+html.mob .qgrid.mb-rv .mb-cap + *{margin-top:0}
+html.mob .qgrid.mb-rv .mb-tabp .copy-sec:first-of-type{margin-top:26px!important}
+/* 框：都用同一种带标签的框 */
+html.mob .qgrid.mb-rv .mb-tabp .ws-win{display:block!important;margin:26px 6px 0 2px!important;padding:22px 14px 12px!important}
+html.mob .qgrid.mb-rv .mb-tabp .ws-win:first-child{margin-top:20px!important}
+html.mob .qgrid.mb-rv .mb-tabp .tw{overflow:visible!important;width:auto!important;margin:0!important;padding:0!important}
+html.mob .qgrid.mb-rv .mb-tabp table.kvt pre.copy-text{white-space:pre-wrap!important;word-break:break-all;padding:0!important;margin:0!important;font:inherit}
+html.mob .qgrid.mb-rv .mb-tabp table.kvt tr{border-bottom:1px dotted #e3d3d3}
+html.mob .qgrid.mb-rv .mb-tabp table.kvt tr:last-child{border-bottom:0}
+/* 程序检查 */
+html.mob .qgrid.mb-rv .mb-tabp .fmt{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:13px;line-height:1.5;word-break:break-all}
+html.mob .qgrid.mb-rv .mb-tabp .fmt i{flex:none;margin-top:2px}
+html.mob .qgrid.mb-rv .mb-tabp .mb-note{font-size:11px;color:#535353;opacity:.75;line-height:1.6;margin:16px 4px 0}
+/* 检查清单：一项一行，勾选框在左、字在右自己换行；每一组一个框 */
+html.mob .qgrid.mb-rv .mb-tabp .cl{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
+html.mob .qgrid.mb-rv .mb-tabp label.chk{display:flex!important;align-items:flex-start;gap:10px;margin:0!important;padding:8px 0;font-size:13px;line-height:1.5;border-bottom:1px dotted #e3d3d3;word-break:break-all}
+html.mob .qgrid.mb-rv .mb-tabp label.chk:last-child{border-bottom:0}
+html.mob .qgrid.mb-rv .mb-tabp label.chk input{flex:none;width:18px;height:18px;margin:1px 0 0}
+/* 审核人、意见、退回位置：栏位名在上、输入框整行 */
+html.mob .qgrid.mb-rv .mb-tabp .mform{margin:26px 4px 0!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform .frow{display:block!important;margin:0 0 14px!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform .frow > label{display:block;font-size:12px;color:#535353;opacity:.75;margin:0 0 4px;width:auto!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform input,html.mob .qgrid.mb-rv .mb-tabp .mform textarea{width:100%!important;box-sizing:border-box!important;font-size:14px!important}
+html.mob .qgrid.mb-rv .mb-tabp .rv-next{margin:4px 4px 0!important;font-size:12px!important;line-height:1.6}
+html.mob .qgrid.mb-rv .mb-tabp .acts{display:flex!important;justify-content:center!important;gap:28px;margin:22px 0 4px!important}
+html.mob .qgrid.mb-rv .mb-tabp .acts .btn{margin:0!important;height:44px!important}
+html.mob .qgrid.mb-rv .mb-tabp .mb-cap{position:static!important;display:block!important;box-shadow:none!important;background:none!important;padding:0!important;border:0!important;width:auto!important;transform:none!important}
+html.mob .qgrid.mb-rv .mb-tabp .fmt{display:block!important;position:relative;padding:6px 0 6px 30px!important;white-space:normal!important;overflow:visible!important}
+html.mob .qgrid.mb-rv .mb-tabp .fmt i{position:absolute;left:0;top:7px;margin:0!important}
+html.mob .qgrid.mb-rv .mb-tabp details summary{font-size:13px}
+html.mob .qgrid.mb-rv .mb-tabp .hit{font-size:13px;line-height:1.6;word-break:break-all}
+html.mob .qgrid.mb-rv .mb-tabp .mform{margin:26px 6px 0 2px!important;padding:0!important;width:auto!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform .frow > div{display:block!important;width:auto!important;padding:0!important;margin:0!important}
+html.mob .qgrid.mb-rv .mb-tabp .rv-next{margin:4px 6px 0 2px!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform{margin:26px 12px 0 5px!important}
+html.mob .qgrid.mb-rv .mb-tabp .mform input,html.mob .qgrid.mb-rv .mb-tabp .mform textarea{margin:0!important}
+html.mob .qgrid.mb-rv .mb-tabp .rv-next{margin:4px 12px 0 5px!important}
+/* 亚马逊专用：标签只留「亚马逊专用 商品特征＋通用」一行；字数那串（标题 110｜①47…）放进框里第一行小字，不再压到文案 */
+html.mob .mb-tabp .copy-sec.mb-long .copy-sec-t{white-space:nowrap!important;height:auto!important}
+html.mob .mb-tabp .copy-sec.mb-long .copy-sec-t .muted.sm{position:absolute;left:2px;top:calc(100% + 12px);white-space:nowrap;font-size:11px;margin:0!important}
+html.mob .mb-tabp .copy-sec.mb-long > .cp-host{padding-top:26px!important}
+html.mob .mb-tabp .copy-sec.mb-long pre.copy-text{padding-top:26px!important}
+/* 没有待审核／待批示的商品：一整块平的浅色块，中间一行灰字 */
+html.mob .qgrid.mb-rv.mb-empty > *:not(.mb-qempty){display:none!important}
+html.mob .qgrid.mb-rv .mb-qempty{display:flex;align-items:center;justify-content:center;min-height:60vh;background:#fbf7f6;font-size:13px;color:#535353;opacity:.75}
+/* 草稿的「对照已批准版／只看草稿」切换：放在草稿分页最上面 */
+html.mob .qgrid.mb-rv .mb-tabp .mb-mode{margin:6px 0 2px}
+html.mob .qgrid.mb-rv .mb-tabp .mb-mode select{width:100%;box-sizing:border-box;font-size:13px}
+/* 分页多到五、六个的时候字小一点 */
+html.mob .mb-tabs.mb-many span{font-size:12.5px}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -778,20 +853,20 @@ function mbBlobDraw(bar, t, i, j) {
 }
 let mbPSel = '', mbPAnim = null;  // mbPSel：哪个分页的字是黑的；mbPAnim：正在吸过去的那一次
 function mbTabGo(name) {
-  const bar = document.querySelector('#main > .mb-tabs'); if (!bar) return;
+  const bar = document.querySelector('#main .mb-tabs'); if (!bar) return;
   const names = [...bar.querySelectorAll(':scope > span')].map(x => x.textContent);
   if (mbPAnim) { mbPTab = mbPSel = mbPAnim.to; mbPAnim = null; }
   const i = names.indexOf(mbPTab), j = names.indexOf(name);
   if (j < 0 || i === j) return;
-  if (i < 0 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { mbPTab = mbPSel = name; mbProductFix(); return; }
+  if (i < 0 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { mbPTab = mbPSel = name; mbPageFix(); return; }
   const an = mbPAnim = {to: name, t0: performance.now()}, D = 420;
   const step = now => {
     if (mbPAnim !== an) return;
-    const b = document.querySelector('#main > .mb-tabs'); if (!b) { mbPAnim = null; return; }
+    const b = document.querySelector('#main .mb-tabs'); if (!b) { mbPAnim = null; return; }
     const t = Math.max(0, Math.min(1, (now - an.t0) / D));
     mbBlobDraw(b, t, i, j);
     if (t >= 0.55 && mbPSel !== name) { mbPSel = name; [...b.querySelectorAll(':scope > span')].forEach(x => x.classList.toggle('on', x.textContent === name)); }
-    if (t < 1) requestAnimationFrame(step); else { mbPAnim = null; mbPTab = mbPSel = name; mbProductFix(); }  // 吸到位了才换下面的内容
+    if (t < 1) requestAnimationFrame(step); else { mbPAnim = null; mbPTab = mbPSel = name; mbPageFix(); }  // 吸到位了才换下面的内容
   };
   requestAnimationFrame(step);
 }
@@ -860,15 +935,103 @@ function mbProductFix() {
     }
     // 记录：每一笔改成三行，各框自己翻页
     for (const w of pb.querySelectorAll('.ws-rec .ws-win')) mbRecList(w);
+    mbLongLabel(pb);
     // 文案：状态后面写版本（从文案档名里的 _v1.0_ 取）
     for (const c of pb.querySelectorAll('.copy-cap')) { if (c.querySelector('.mb-ver')) continue; const a = c.querySelector('a.path'), m = a && /_v(\d+(?:\.\d+)*)_/.exec(a.textContent); if (m) c.append(mbEl('span', 'mb-ver', 'v' + m[1])); }
   }
 }
-const mbProductSoon = () => { clearTimeout(mbPT); mbPT = setTimeout(() => { try { mbProductFix(); } catch (e) { console.warn('手机版商品页', e); } }, 60); };
+// 标签太长排成两行的（亚马逊专用）：标签只留一行，字数那串放进框里第一行
+function mbLongLabel(root) { for (const t of root.querySelectorAll('.copy-sec > .copy-sec-t')) { if (t.offsetHeight > 34 && t.querySelector('.muted.sm')) t.parentElement.classList.add('mb-long'); } }
+/* ———————————————— 人工审核／主管批示（手机）：两页同一套版面
+   商品清单改成一行下拉选单；下面几块改成分页（草稿、主档、检查、〔需确认〕、〔句式〕、审核／批示）；每一组放进带标签的框 */
+const MB_Q_TAB = {'程序检查': '检查', '商品主档要点': '主档', 'AI 需确认事项': '需确认', 'AI 句式编号': '句式'};
+const MB_Q_RANK = {'草稿': 0, '主档': 1, '检查': 2, '需确认': 3, '句式': 4};
+function mbWrapGroups(root, headCls) {  // 把「小标题＋后面的内容」一组一组放进带标签的框
+  if (!root || ![...root.children].some(k => k.classList.contains(headCls))) return;
+  let w = null;
+  for (const k of [...root.children]) {
+    if (k.classList.contains(headCls)) { w = mbEl('div', 'ws-win'); k.before(w); w.append(mbEl('div', 'ws-win-t', k.textContent.trim())); k.remove(); continue; }
+    if (k.classList.contains('ws-win')) { w = null; continue; }
+    if (w) { if (k.classList.contains('muted') && k.classList.contains('sm')) { k.className = 'mb-note'; k.removeAttribute('style'); w = null; continue; } w.append(k); }
+  }
+}
+function mbBtmProxy(sec, orig, text) {  // 在这一页最下面居中放一颗，按的是原本那一颗；权限、有没有这颗都照原本那一颗
+  const pb = sec.querySelector(':scope > .panel-b'); if (!pb) return; let btm = pb.querySelector(':scope > .mb-btm');
+  if (!orig) { if (btm) btm.remove(); return; }
+  if (!btm) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn ghost sm'; nb.textContent = text || orig.textContent.trim(); btm = mbEl('div', 'mb-btm', nb); pb.append(btm); }
+  const nb = btm.querySelector('.btn'); nb.onclick = () => orig.click();
+  if (pb.lastElementChild !== btm) pb.append(btm);
+  const off = mbGrayEl(orig); nb.classList.toggle('mb-off', off); if (nb.disabled !== off) nb.disabled = off;
+  const hid = orig.style.display === 'none' || orig.classList.contains('perm-hide') ? 'none' : ''; if (btm.style.display !== hid) btm.style.display = hid;
+}
+function mbQueueFix() {
+  if (!MB_ON) return;
+  let page = ''; try { page = route().page; } catch (e) {}
+  if (page !== 'review' && page !== 'approve') return;
+  const main = document.querySelector('#main'), grid = main && main.querySelector(':scope > .qgrid'), ph = main && main.querySelector(':scope > .phead');
+  if (!grid || !ph) return;
+  const ql = grid.querySelector('.qlist'), items = ql ? [...ql.querySelectorAll('.q-i')] : [];
+  let sel = main.querySelector(':scope > select.mb-qsel');
+  const qt0 = ql && ql.querySelector('.panel-h .panel-t'), stName = qt0 ? qt0.textContent.trim() : (page === 'review' ? '待审核' : '待批示');
+  let emp = grid.querySelector(':scope > .mb-qempty');
+  if (!items.length) {  // 没有待处理的商品：也是手机排法——标题右边写「待审核 0」，下面一整块平的，中间一行灰字
+    grid.classList.add('mb-rv', 'mb-empty'); ph.classList.add('mb-rvh'); if (sel) sel.remove();
+    const bar0 = grid.querySelector('.mb-tabs'); if (bar0) bar0.remove();
+    let c0 = ph.querySelector(':scope > .mb-qn'); if (!c0) { c0 = mbEl('span', 'mb-qn'); ph.append(c0); } const z = stName + ' 0'; if (c0.textContent !== z) c0.textContent = z;
+    const et = '没有' + stName + '的商品'; if (!emp) { emp = mbEl('div', 'mb-qempty'); grid.append(emp); } if (emp.textContent !== et) emp.textContent = et;
+    return;
+  }
+  grid.classList.remove('mb-empty'); if (emp) emp.remove();
+  if (location.hash !== mbPKey) { mbPKey = location.hash; mbPTab = ''; mbPSel = ''; mbPAnim = null; }
+  grid.classList.add('mb-rv'); ph.classList.add('mb-rvh');
+  // 标题右边写「待审核 8」
+  const qt = ql.querySelector('.panel-h .panel-t'), qn = ql.querySelector('.panel-h .muted'), ntxt = (qt ? qt.textContent.trim() : '') + ' ' + (qn ? qn.textContent.trim() : items.length);
+  let cnt = ph.querySelector(':scope > .mb-qn'); if (!cnt) { cnt = mbEl('span', 'mb-qn'); ph.append(cnt); } if (cnt.textContent !== ntxt) cnt.textContent = ntxt;
+  // 一行下拉选单选商品（选了以后按的是原本清单里的那一项）
+  if (!sel) { sel = document.createElement('select'); sel.className = 'mb-qsel'; sel.onchange = () => { const d = document.querySelectorAll('#main .qlist .q-i')[+sel.value]; if (d) d.click(); }; ph.after(sel); }
+  const osig = items.map(d => { const b = d.querySelector('b'); return b ? b.textContent : d.textContent; }).join('|');
+  if (sel.dataset.sig !== osig) { sel.dataset.sig = osig; sel.replaceChildren(...items.map((d, i) => { const o = document.createElement('option'), b = d.querySelector('b'); o.value = String(i); o.textContent = b ? b.textContent : d.textContent; return o; })); }
+  const on = items.findIndex(d => d.classList.contains('on')); if (on >= 0 && sel.value !== String(on)) sel.value = String(on);
+  // 分页
+  const rvg = grid.querySelector('.rv-grid'); let bar = grid.querySelector('.mb-tabs');
+  const all = rvg ? [...rvg.querySelectorAll('.rv-main > section.panel')].map((sec, i) => { const t = sec.querySelector(':scope > .panel-h .panel-t'), title = t ? t.textContent.trim() : ''; return {sec, title, name: MB_Q_TAB[title] || (i === 0 ? '草稿' : title), side: false}; }).concat([...rvg.querySelectorAll('.rv-side > section.panel')].map(sec => ({sec, title: '', name: page === 'review' ? '审核' : '批示', side: true}))) : [];
+  if (!all.length) { if (bar) bar.remove(); return; }
+  const secs = all.map((x, i) => ({...x, k: x.side ? 9 : (x.name in MB_Q_RANK ? MB_Q_RANK[x.name] : 5), i})).sort((a, b) => a.k - b.k || a.i - b.i);
+  if (!bar) { bar = mbEl('div', 'mb-tabs'); rvg.before(bar); }
+  const tsig = secs.map(x => x.name).join('|');
+  if (bar.dataset.sig !== tsig) { bar.dataset.sig = tsig; bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => mbTabGo(x.name); return sp; })); bar.classList.toggle('mb-many', secs.length > 4); }
+  if (!secs.some(x => x.name === mbPTab)) { mbPTab = secs[0].name; mbPAnim = null; }
+  if (!mbPAnim) mbPSel = mbPTab;
+  const tabSp = [...bar.querySelectorAll(':scope > span')];
+  secs.forEach((x, i) => { x.sec.classList.add('mb-tabp'); x.sec.classList.toggle('mb-hide', x.name !== mbPTab); if (tabSp[i]) tabSp[i].classList.toggle('on', x.name === mbPSel); });
+  if (!mbPAnim) { const k = secs.findIndex(x => x.name === mbPTab); mbBlobDraw(bar, 0, k, k); }
+  for (const x of secs) {
+    const sec = x.sec, pb = sec.querySelector(':scope > .panel-b'), hd = sec.querySelector(':scope > .panel-h'); if (!pb) continue;
+    if (x.name === '草稿') {
+      // 最上面写「待审核草稿 v1.0」；对照／只看草稿的切换放在它下面；「修改」放最下面
+      const t = hd && hd.querySelector('.panel-t'), a = hd && hd.querySelector('a.path'), m = a && /_v(\d+(?:\.\d+)*)_/.exec(a.textContent), ctxt = (t ? t.textContent.trim() : '') + (m ? ' v' + m[1] : '');
+      let cap = pb.querySelector(':scope > .mb-cap'); if (!cap) { cap = mbEl('div', 'mb-cap'); pb.prepend(cap); } if (cap.textContent !== ctxt) cap.textContent = ctxt;
+      const ms = hd && hd.querySelector('select'); if (ms) { let box = pb.querySelector(':scope > .mb-mode'); if (!box) { box = mbEl('div', 'mb-mode'); cap.after(box); } box.replaceChildren(ms); }
+      mbBtmProxy(sec, hd && hd.querySelector('.btn'));
+      mbLongLabel(pb);
+    } else if (x.name === '主档') {
+      const tw = pb.querySelector(':scope > .tw'), t = hd && hd.querySelector('.panel-t');
+      if (tw) { const w = mbEl('div', 'ws-win', mbEl('div', 'ws-win-t', t ? t.textContent.trim() : '')); tw.before(w); w.append(tw); }
+      mbBtmProxy(sec, hd && hd.querySelector('a.path'), '看全部主档');
+    } else if (x.side) {
+      mbWrapGroups(pb.querySelector('.cl'), 'cl-g');
+    } else {
+      const st = pb.querySelector('.sub-t'); if (st) mbWrapGroups(st.parentElement, 'sub-t');
+    }
+  }
+}
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); }
+const mbProductSoon = () => { clearTimeout(mbPT); mbPT = setTimeout(() => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } }, 60); };
+for (const pgName of ['review', 'approve']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) mbProductSoon(); return r; }; }
 const mbProd1 = PAGES.product;
 PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) mbProductSoon(); return r; };
 // 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
-new MutationObserver(() => { if (MB_ON && location.hash.startsWith('#/product/')) mbProductSoon(); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
+new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve)/.test(location.hash)) mbProductSoon(); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
 let mbBusy = false;
