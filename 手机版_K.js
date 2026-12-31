@@ -1,11 +1,18 @@
 /* CICIBELLA K 手机版（手机版_K.js，跟 K 的页面放同一个文件夹）
-   由 K 的「手机版接口」在画面宽度 ≤ 600px 时读进来执行；电脑打开完全不读。
-   手机版的东西全部在这个档：启动画面／登入画面的大小、顶栏、侧边菜单、首页、商品管理。其他页面照旧。
+   由 K 的「手机版接口」读进来：打开时是手机宽度就读；电脑宽度打开、后来变窄也会读。
+   手机版的东西全部在这个档：启动画面／登入画面的大小、顶栏、侧边菜单、首页、商品管理、弹窗、提示。其他页面照旧。
+   画面宽度变了，手机版和电脑版会自己切换（档尾），不用重新整理。
+   权限：只读线上模块算好的权限（EXT.perm.map），照着不画、变灰或正常画；不改线上模块。
    要拿掉手机版：删掉 K 里的「手机版接口」那一块，再删掉这个档。 */
-if (!window.MB_DONE && matchMedia('(max-width:600px)').matches) {
+if (!window.MB_DONE) {
 window.MB_DONE = true;
-document.documentElement.classList.add('mob');
-wsTicketCut = function () {};  // 手机不放电脑版的虚线票（连同那段打字的话、剪刀）
+const MB_MQ = matchMedia('(max-width:600px), (pointer:coarse) and (max-height:600px)');  // 手机直的，或手机横的
+let MB_ON = false;  // 现在是不是手机版
+const mbTk0 = wsTicketCut;
+wsTicketCut = function () { if (MB_ON) return; return mbTk0.apply(this, arguments); };  // 手机不放电脑版的虚线票（连同那段打字的话、剪刀）
+// 这一项权限现在是 ok（可用）／gray（变灰）／hide（不显示）。没连线上数据库时都当可用
+const mbPerm = id => { try { const m = EXT.perm && EXT.perm.map; return !m ? 'ok' : (m[id] || 'hide'); } catch (e) { return 'ok'; } };
+const mbGate = (id, el) => { const v = mbPerm(id); if (v === 'hide') return null; if (v === 'gray') el.classList.add('mb-off'); return el; };
 
 /* ———————————————— 样式 */
 const MB_CSS = `
@@ -38,12 +45,18 @@ html.mob .perm-login .pl-gap ~ .btn ~ .btn{display:none!important}
 html.mob .ws-tk2,html.mob canvas#cat,html.mob canvas#print{display:none!important}
 html.mob,html.mob body{background:#e3d3d3!important}
 html.mob body{margin:0!important;overflow-x:hidden!important}
+/* 画面分上下两块：上面顶栏永远在最上面，只有下面内容（#main）自己上下滑 */
+html.mob,html.mob body{height:100%!important;overflow:hidden!important}
+html.mob body{display:flex!important;flex-direction:column!important;height:100dvh!important}
 html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
+html.mob body #main{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
 .mb,.mb *,.mb-top,.mb-top *,.mb-dw,.mb-dw *{box-sizing:border-box}
 .mb,.mb-top,.mb-dw{--bg:#e3d3d3;--box:#f1e9e8;--card:#fbf7f6;--acc:#f2b8cc;--tx:#535353;--berry:#9c555d;color:#000;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;letter-spacing:.02em;line-height:1.4;text-align:left}
-.mb-top{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
-.mb-top-sp{height:47px}
+.mb-top{position:static;flex:none;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px 10px}
+.mb-off{opacity:.45;pointer-events:none}
+.mb-dim{opacity:.5}
+.mb-dim .mb-r,.mb-dim .mb-fb,.mb-dim canvas{pointer-events:none}
 .mb-top .mb-menu{font-size:20px;width:28px;cursor:pointer;line-height:1}
 .mb-top b{flex:1;text-align:center;letter-spacing:.3em;font-size:16px;font-weight:400}
 .mb-top .mb-op{font-size:11px;border-radius:12px;padding:2px 8px;background:var(--card);white-space:nowrap}
@@ -52,26 +65,30 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-notice{margin:0 10px 10px;padding:7px 12px;border-radius:12px;background:var(--card);font-size:12px;display:flex;gap:8px;align-items:center}
 .mb-notice .mb-tag{background:var(--berry);color:#fff;padding:0 6px;border-radius:4px;font-size:11px;flex-shrink:0}
 .mb-notice .mb-nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mb-car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mb-car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 10px;margin:-24px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mb-car::-webkit-scrollbar{display:none}
-.mb-slide{flex:0 0 100%;aspect-ratio:1/1;border:2px solid #000;border-radius:16px;position:relative;overflow:hidden;background:var(--card);scroll-snap-align:center}
-.mb-room{position:absolute;inset:0}
+.mb-slide{flex:0 0 100%;aspect-ratio:1/1;position:relative;scroll-snap-align:center;perspective:1600px}
+/* 黑框在每一面自己身上：翻面时整张卡片连框一起转（照电脑版，0.7 秒） */
+.mb-slide>.mb-room,.mb-slide>.mb-flip,.mb-slide>.mb-sl{border:2px solid #000;border-radius:16px;overflow:hidden;box-sizing:border-box}
+.mb-slide>.mb-room,.mb-slide>.mb-flip{transition:transform .7s cubic-bezier(.4,.2,.2,1);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mb-room{position:absolute;inset:0;background:var(--card)}
+.mb-slide.flip>.mb-room{transform:rotateY(-180deg);pointer-events:none}
 .mb-room canvas{left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .mb-cap{position:absolute;left:12px;top:12px;background:#fff;border:2px solid #000;padding:2px 8px;font-size:12px;border-radius:4px;pointer-events:none}
 .mb-cap b{color:var(--berry);font-weight:400}
 .mb-sl{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 14px 10px;background:var(--card)}
 .mb-sl .mb-t{text-align:center;font-size:16px;padding-bottom:8px;border-bottom:1.5px solid #000;margin-bottom:8px}
-.mb-sl .mb-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--box);border-radius:8px;padding:4px}
+.mb-sl .mb-l{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--box);border-radius:8px;padding:4px}
 .mb-sl .mb-r{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:6px;padding:8px 10px;margin-bottom:4px;font-size:12px;cursor:pointer}
-.mb-sl .mb-r b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mb-sl .mb-r span{color:#888;font-family:monospace;font-size:10px;white-space:nowrap;flex-shrink:0}
+.mb-sl .mb-r b{flex:1 1 auto;min-width:0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-sl .mb-r span{flex:0 0 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;color:#888;font-family:monospace;font-size:10px;white-space:nowrap}
 .mb-sl .mb-n{font-family:monospace;color:#888;font-size:11px;padding-top:6px}
 .mb-sl.dk{background:#2a1818;color:#fff}.mb-sl.dk .mb-t{border-color:#5a4444}.mb-sl.dk .mb-l{background:#3a2626}.mb-sl.dk .mb-r{background:#fff;color:#000}
 .mb-sl.pk{background:#f2b8cc;color:#535353}.mb-sl.pk .mb-t{border-color:#b7848e}.mb-sl.pk .mb-l{background:#f5d3de}.mb-sl.pk .mb-n{color:#535353}
 .mb-fb{position:absolute;right:12px;bottom:12px;z-index:3;padding:7px;background:#fbf7f6;line-height:0;cursor:pointer;box-shadow:0 -3px 0 0 #9c555d,0 3px 0 0 #9c555d,-3px 0 0 0 #9c555d,3px 0 0 0 #9c555d}
 .mb-fb svg{display:block;shape-rendering:crispEdges}
-.mb-flip{position:absolute;inset:0;display:none;z-index:5}
-.mb-slide.flip .mb-flip{display:block}
+.mb-flip{position:absolute;inset:0;z-index:5;transform:rotateY(180deg);pointer-events:none}
+.mb-slide.flip>.mb-flip{transform:rotateY(0);pointer-events:auto}
 .mb-dots{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
 .mb-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid #000;display:block;cursor:pointer}
 .mb-dots i.on{background:#000}
@@ -226,7 +243,9 @@ html.mb-open .mb-dw{display:flex}
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
 /* ———————————————— 提示：手机上是黑色说明框，几秒后自己消失，点一下也会关 */
+const mbToast0 = toast;
 toast = function (msg, ms = 2400) {
+  if (!MB_ON) return mbToast0.apply(this, arguments);
   for (const old of document.querySelectorAll('.mb-toast')) old.remove();
   const t = document.createElement('div'); t.className = 'mb-toast'; t.setAttribute('role', 'status'); t.textContent = String(msg);
   document.body.append(t);
@@ -249,6 +268,7 @@ function mbThingCard(t) {
 const mbModal0 = modal;
 modal = function () {
   const r = mbModal0.apply(this, arguments);
+  if (!MB_ON) return r;
   try {
     const masks = document.querySelectorAll('.mask'), d = masks.length ? masks[masks.length - 1].querySelector('.dlg') : null;
     if (d && !d.dataset.mb) {
@@ -261,6 +281,18 @@ modal = function () {
         d.classList.add('mb-bun'); ti.textContent = '已生成 AI资料包';
         const m = p0 && /^(.*?个文件，[^。]*)。/.exec(p0.textContent); if (m) p0.textContent = m[1] + '，已下载。把整个 zip 交给 AI。';
         for (const c of d.querySelectorAll('.path-cell')) c.textContent = c.textContent.replace(/\/+$/, '').split('/').pop();
+      }
+      // 选任务的弹窗：右边只写数字（会打包几个商品；不能打包的写 0）
+      if (/^生成AI资料包/.test(title)) for (const t of d.querySelectorAll('.task')) {
+        const sm = t.querySelector('small'); if (!sm) continue;
+        const m = /^(\d+)\s*个商品/.exec(sm.textContent.trim());
+        sm.textContent = t.classList.contains('off') ? '0' : m ? m[1] : '1';
+      }
+      // 简易生成的确认：缩成两句
+      if (title === '内含简易生成商品') {
+        const b = d.querySelector('.dlg-b'), e = b && (b.querySelector('p') || b);
+        const m = e && /^这次有\s*(\d+)\s*个商品设为「简易生成」：(.*?)。/.exec(e.textContent.trim());
+        if (m) e.textContent = '有 ' + m[1] + ' 个商品是「简易生成」：' + m[2] + '。照这样生成资料包？';
       }
     }
   } catch (e) { console.warn('手机版弹窗', e); }
@@ -277,15 +309,14 @@ const mbLeave = async href => { if (S.dirty && !(await confirmBox('尚未保存'
 const mbShell0 = shell;
 shell = function () {
   const r = mbShell0.apply(this, arguments);
+  if (!MB_ON) return r;
   const top = mbEl('div', 'mb-top'), menu = mbEl('span', 'mb-menu', '☰'), role = mbEl('span', 'mb-op', mbRole());
   top.append(menu, mbEl('b', null, 'CICIBELLA'), role);
   const ov = mbEl('div', 'mb-ov'), dw = mbEl('div', 'mb-dw');
   const open = on => document.documentElement.classList.toggle('mb-open', on);
   menu.onclick = () => { mbDrawMenu(); open(true); };
   ov.onclick = () => open(false);
-  const sp = mbEl('div', 'mb-top-sp');  // 菜单钉在最上面，下面让出它的高度
-  document.body.prepend(top, sp);
-  const fit = () => { if (top.offsetHeight) sp.style.height = top.offsetHeight + 'px'; }; fit(); requestAnimationFrame(fit);
+  document.body.prepend(top);
   document.body.append(ov, dw);
   return r;
 };
@@ -325,7 +356,9 @@ function mbDrawMenu() {
 /* ———————————————— 首页 */
 const MB_TARGET = {'待生成': s => go('product', s.path), '待修正': s => go('revise', s.path), '待审核': s => go('review', s.path), '待批示': s => go('approve', s.path)};
 let MB_TIMER = 0;
+const mbHome0 = PAGES.home;
 PAGES.home = async el => {
+  if (!MB_ON) return mbHome0(el);
   clearInterval(MB_TIMER);
   const root = mbEl('div', 'mb');
   // 最新：最后一个批示好的商品
@@ -378,7 +411,9 @@ PAGES.home = async el => {
   let idle = 0;  // 每秒数一次，数满 10 秒才换；手指按着、翻到待修正、弹窗开着的时候不数，之后重新从 0 数
   MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden || document.querySelector('.mask')) { idle = 0; return; } if (++idle >= 10) { idle = 0; goSlide(cur + 1); } }, 1000);
   let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
-  root.append(car, dots);
+  const pBoard = mbPerm('home.board');  // 状态看板的权限：不显示就不画轮播和数字；变灰就只能看、不能点
+  if (pBoard === 'gray') car.classList.add('mb-dim');
+  if (pBoard !== 'hide') root.append(car, dots);
   // 四个数字
   const stat = mbEl('div', 'mb-stat');
   [['待生成', 1], ['待修正', 0], ['待审核', 2], ['待批示', 3]].forEach(([st, idx]) => {
@@ -386,9 +421,11 @@ PAGES.home = async el => {
     d.onclick = () => { goSlide(idx); if (st === '待修正') s0.classList.add('flip'); };
     stat.append(d);
   });
-  root.append(stat);
+  if (pBoard === 'gray') stat.classList.add('mb-off');
+  if (pBoard !== 'hide') root.append(stat);
   // 复制提示词
-  root.append(mbEl('div', 'mb-card', mbEl('div', 'mb-h3', '复制提示词'), mbEl('div', 'mb-btns', ...COPY_PROMPTS.map(([k, t]) => { const b = mbEl('span', 'mb-b' + (k === '生成' ? ' on' : ''), `｛ ${k} ｝`); b.onclick = () => navigator.clipboard.writeText(t).then(() => toast(`已复制「${k}」提示词`), () => toast('复制失败')); return b; }))));
+  const pcard = mbGate('home.prompt', mbEl('div', 'mb-card', mbEl('div', 'mb-h3', '复制提示词'), mbEl('div', 'mb-btns', ...COPY_PROMPTS.map(([k, t]) => { const b = mbEl('span', 'mb-b' + (k === '生成' ? ' on' : ''), `｛ ${k} ｝`); b.onclick = () => navigator.clipboard.writeText(t).then(() => toast(`已复制「${k}」提示词`), () => toast('复制失败')); return b; }))));
+  if (pcard) root.append(pcard);
   // 备忘录
   const memo = mbEl('div', 'mb-card');
   let all = false;
@@ -399,39 +436,48 @@ PAGES.home = async el => {
     const ab = mbEl('span', 'mb-b', '｛新增｝'); ab.style.flex = '0 0 70px'; ab.onclick = add;
     const items = [...S.data.memos.filter(m => !m.done), ...S.data.memos.filter(m => m.done)];
     const list = mbEl('div', 'mb-memo');
-    for (const m of (all ? items : items.slice(0, 3))) { const r = mbEl('div', 'mb-mi' + (m.done ? ' done' : ''), mbEl('span', 'mb-ck'), m.text); r.onclick = act(async () => { m.done = !m.done; m.doneAt = m.done ? fmtTime() : ''; await saveData(); drawMemo(); }); list.append(r); }
+    const pDone = mbPerm('home.memo.done');
+    for (const m of (all ? items : items.slice(0, 3))) { const r = mbEl('div', 'mb-mi' + (m.done ? ' done' : ''), pDone === 'hide' ? null : mbEl('span', 'mb-ck' + (pDone === 'gray' ? ' mb-off' : '')), m.text); if (pDone === 'ok') r.onclick = act(async () => { m.done = !m.done; m.doneAt = m.done ? fmtTime() : ''; await saveData(); drawMemo(); }); list.append(r); }
     if (!items.length) list.append(mbEl('div', 'mb-empty', '没有待办事项'));
-    memo.replaceChildren(mbEl('div', 'mb-h3', '备忘录 ', mbEl('span', 'mb-cnt', String(S.data.memos.filter(m => !m.done).length))), mbEl('div', 'mb-in', inp, ab), list);
+    memo.replaceChildren(...[mbEl('div', 'mb-h3', '备忘录 ', mbEl('span', 'mb-cnt', String(S.data.memos.filter(m => !m.done).length))), mbGate('home.memo.add', mbEl('div', 'mb-in', inp, ab)), list].filter(Boolean));
     if (items.length > 3) { const mo = mbEl('span', 'mb-more', all ? '收起 〈' : '展开全部 〉'); mo.onclick = () => { all = !all; drawMemo(); }; memo.append(mo); }
   };
   drawMemo();
-  root.append(memo);
+  if (mbGate('home.memo', memo)) root.append(memo);
   el.append(root);
-  // 小房间：房间图＋物件，画成正方形
+  // 小房间：房间图＋物件，画成正方形。先贴上一次画好的画面（不留空白），新的画好再整张换上去
+  const putAll = src => { for (const c of car.querySelectorAll('canvas')) { if (c.width !== src.width || c.height !== src.height) { c.width = src.width; c.height = src.height; } c.getContext('2d').drawImage(src, 0, 0); } };
+  if (window.MB_ROOM_C) putAll(window.MB_ROOM_C);
   const draw = async () => {
-    let img;
-    try { const u = await objURL(WS_ROOM_PATH); img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; }); }
-    catch (e) { img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = WS_ROOM_IMG; }); }
+    let img = window.MB_ROOM_I;
+    if (!img) {
+      try { const u = await objURL(WS_ROOM_PATH); img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; }); }
+      catch (e) { img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = WS_ROOM_IMG; }); }
+      window.MB_ROOM_I = img;
+    }
     let items = [];
     try { items = window.WS_IT_LAST ? WS_IT_LAST.r : await wsLoadItems(); } catch (e) {}
     const paint = () => {
-      const w = room.clientWidth; if (!w) return;
-      const dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr);
-      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-      const s = Math.max(cv.width / img.width, cv.height / img.height), iw = img.width * s, ih = img.height * s, x0 = (cv.width - iw) / 2, y0 = (cv.height - ih) / 2;
+      const w = room.clientWidth; if (!w) return false;
+      const dpr = window.devicePixelRatio || 1, W = Math.round(w * dpr), oc = document.createElement('canvas'); oc.width = W; oc.height = W;
+      const g = oc.getContext('2d'); g.imageSmoothingEnabled = false;
+      const s = Math.max(W / img.width, W / img.height), iw = img.width * s, ih = img.height * s, x0 = (W - iw) / 2, y0 = (W - ih) / 2;
       g.drawImage(img, x0, y0, iw, ih);
       const u = iw / (img.src === WS_ROOM_IMG ? 1002 : img.width);
       IT = items; GEO = {x0, y0, u};
       for (const t of items) { if (t.sh) g.drawImage(t.sh, x0 + t.x * u, y0 + (t.y + 10) * u, t.sh.width * u, t.sh.height * u); g.drawImage(t.img, x0 + t.x * u, y0 + t.y * u, t.img.width * u, t.img.height * u); }
-      for (const c of car.querySelectorAll('canvas')) if (c !== cv) { c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); }
+      window.MB_ROOM_C = oc; putAll(oc);
+      return true;
     };
-    paint(); requestAnimationFrame(paint);
+    let n = 0; const tryPaint = () => { if (!paint() && ++n < 120) requestAnimationFrame(tryPaint); }; tryPaint();
   };
   requestAnimationFrame(() => draw().catch(() => {}));
 };
 
 /* ———————————————— 商品管理 */
+const mbProd0 = PAGES.products;
 PAGES.products = async el => {
+  if (!MB_ON) return mbProd0(el);
   const f = S.pf = S.pf || {cat: '', st: '', q: '', size: 10, page: 1};
   f.type = f.type || ''; f.size = f.size || 10; f.page = f.page || 1;
   const sel = S.psel = S.psel || new Set();
@@ -453,13 +499,16 @@ PAGES.products = async el => {
   const bb = mbEl('span'), nw = mbEl('span', null, '{ 新增商品 }'), im = mbEl('span', null, '{ 导入AI结果 }');
   nw.onclick = () => go('new'); im.onclick = () => importDialog();
   bb.onclick = act(async () => { const list = S.skus.filter(s => sel.has(s.path)); if (!list.length) return; await bundleMenu(list); });
-  acts.append(nw, bb, im);
-  const manage = () => !!S.mbManage;
+  // 权限：新增商品、生成AI资料包、导入AI结果、勾选商品——不显示的不画，变灰的画出来但按不了
+  const pPick = mbPerm('products.pick');
+  for (const [id, e] of [['products.new', nw], ['products.bundle', bb], ['products.import', im]]) { const g = mbGate(id, e); if (g) acts.append(g); else e.remove(); }
+  const canManage = acts.children.length > 0 || pPick !== 'hide';
+  const manage = () => canManage && !!S.mbManage;
   const upd = () => {
     mg.textContent = manage() ? '{ 完成 }' : '{ 商品管理 }'; mg.classList.toggle('done', manage());
     acts.style.display = manage() ? '' : 'none';
     bb.textContent = sel.size ? `{ 生成AI资料包（已选 ${sel.size}）}` : '{ 生成AI资料包（先勾选商品）}';
-    bb.className = sel.size ? '' : 'dim';
+    bb.classList.toggle('dim', !sel.size);
   };
   mg.onclick = () => { S.mbManage = !manage(); draw(); };
   const draw = () => {
@@ -473,8 +522,8 @@ PAGES.products = async el => {
       const st = stOf(s), pic = mbEl('div', 'mb-im');
       const noPic = () => { pic.classList.add('none'); pic.textContent = '无预览图'; };
       if (s.previews[0]) objURL(s.previews[0]).then(u => { pic.style.backgroundImage = `url("${u}")`; }).catch(noPic); else noPic();
-      const t = mbEl('div', 'mb-tile' + (sel.has(s.path) ? ' picked' : ''), pic, mbEl('span', 'mb-tg s-' + st, st), manage() ? mbEl('span', 'mb-cb') : null, mbEl('div', 'mb-nm', s.short), mbEl('div', 'mb-sk', oneline(s.code)));
-      t.onclick = () => { if (!manage()) { go('product', s.path); return; } if (sel.has(s.path)) sel.delete(s.path); else sel.add(s.path); t.classList.toggle('picked', sel.has(s.path)); upd(); };
+      const t = mbEl('div', 'mb-tile' + (sel.has(s.path) ? ' picked' : ''), pic, mbEl('span', 'mb-tg s-' + st, st), manage() && pPick !== 'hide' ? mbEl('span', 'mb-cb' + (pPick === 'gray' ? ' mb-off' : '')) : null, mbEl('div', 'mb-nm', s.short), mbEl('div', 'mb-sk', oneline(s.code)));
+      t.onclick = () => { if (!manage()) { go('product', s.path); return; } if (pPick !== 'ok') return; if (sel.has(s.path)) sel.delete(s.path); else sel.add(s.path); t.classList.toggle('picked', sel.has(s.path)); upd(); };
       grid.append(t);
     }
     if (!list.length) grid.append(mbEl('div', 'mb-none', '没有符合条件的商品'));
@@ -484,8 +533,9 @@ PAGES.products = async el => {
     sz.onchange = () => { f.size = +sz.value; f.page = 1; draw(); };
     const szw = mbEl('span', 'mb-psz', `每页 ${f.size} 条 ▾`, sz);
     const prev = mbEl('span', f.page > 1 ? '' : 'dim', '{上一页}'), next = mbEl('span', f.page < pages ? '' : 'dim', '{下一页}');
-    prev.onclick = () => { if (f.page > 1) { f.page--; draw(); window.scrollTo(0, 0); } };
-    next.onclick = () => { if (f.page < pages) { f.page++; draw(); window.scrollTo(0, 0); } };
+    const toTop = () => { const m = document.querySelector('#main'); if (m) m.scrollTop = 0; };
+    prev.onclick = () => { if (f.page > 1) { f.page--; draw(); toTop(); } };
+    next.onclick = () => { if (f.page < pages) { f.page++; draw(); toTop(); } };
     pg.append(mbEl('span', null, `共 ${list.length} 条 · `, szw), mbEl('span', null, prev, `　${f.page} / ${pages}　`, next));
     pg.style.display = list.length ? '' : 'none';
     upd();
@@ -494,7 +544,33 @@ PAGES.products = async el => {
   catSel.onchange = () => { fillTypes(); f.page = 1; draw(); };
   typeSel.onchange = stSel.onchange = () => { f.page = 1; draw(); };
   q.addEventListener('input', () => { f.page = 1; draw(); });
-  el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), mg), mbEl('div', 'mb-flt', catSel, typeSel, stSel), mbEl('div', 'mb-srch-w', q), acts, mbEl('div', 'mb-lower', grid, pg)));
+  const pFilter = mbPerm('products.filter');  // 筛选和搜索的权限
+  if (pFilter === 'gray') for (const e of [catSel, typeSel, stSel, q]) e.disabled = true;
+  const flt = pFilter === 'hide' ? null : mbEl('div', 'mb-flt' + (pFilter === 'gray' ? ' mb-off' : ''), catSel, typeSel, stSel);
+  const srch = pFilter === 'hide' ? null : mbEl('div', 'mb-srch-w' + (pFilter === 'gray' ? ' mb-off' : ''), q);
+  el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), canManage ? mg : null), flt, srch, acts, mbEl('div', 'mb-lower', grid, pg)));
   draw();
 };
+
+/* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
+let mbBusy = false;
+const mbApply = async () => {
+  const want = MB_MQ.matches;
+  if (want === MB_ON || mbBusy) return;
+  try { if (S && S.dirty) return; } catch (e) {}  // 有还没保存的修改：先不切，保存或离开那一页之后再切
+  mbBusy = true; MB_ON = want;
+  const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open');
+  for (const t of document.querySelectorAll('.mb-toast')) t.remove();
+  try {
+    if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
+      shell(); await render();
+      if (!want && !document.querySelector('.ws-tk2')) mbTk0();
+    }
+  } catch (e) { console.warn('手机版切换', e); }
+  mbBusy = false;
+  if (MB_MQ.matches !== MB_ON) mbApply();
+};
+if (MB_MQ.addEventListener) MB_MQ.addEventListener('change', mbApply); else MB_MQ.addListener(mbApply);
+window.addEventListener('hashchange', () => { if (MB_ON) { const m = document.querySelector('#main'); if (m) m.scrollTop = 0; } mbApply(); });
+mbApply();
 }
