@@ -134,7 +134,7 @@ html.mob body #main{flex:1 1 0!important;min-height:0!important;height:auto!impo
 .mb-acts{display:flex;justify-content:space-between;margin:2px 12px 10px;font-size:11.5px;white-space:nowrap}
 .mb-acts span{cursor:pointer}
 .mb-acts .dim{color:#bbb;cursor:default}
-.mb-lower{background:var(--box);min-height:100vh;padding-bottom:8px;margin-bottom:-16px}
+.mb-lower{background:var(--box);min-height:0;padding-bottom:8px;margin-bottom:-16px}
 .mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 12px 8px}
 .mb-tile{position:relative;background:#fff;border-radius:12px;overflow:hidden;padding:0 0 10px;cursor:pointer}
 .mb-tile .mb-im{aspect-ratio:1/1;background-color:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:30px 18px 6px}
@@ -467,6 +467,8 @@ html.mob .qgrid.mb-rv .mb-tabp .mb-mode{margin:6px 0 2px}
 html.mob .qgrid.mb-rv .mb-tabp .mb-mode select{width:100%;box-sizing:border-box;font-size:13px}
 /* 分页多到五、六个的时候字小一点 */
 html.mob .mb-tabs.mb-many span{font-size:12.5px}
+/* 浏览器自己的点击高亮（点东西时盖上的那层蓝色）：手机版关掉 */
+html.mob,html.mob *{-webkit-tap-highlight-color:transparent}
 /* 系列管理的系列列表、系列商品：浅色那块下面不留空 */
 html.mob #main > .mb.mb-srs,html.mob #main > .mb.mb-srl{padding-bottom:0!important}
 /* 人工审核、主管批示没有商品时：月亮扫帚当背景（图的中心对着这一块的中心，宽度跟着画面），字压在上面；有商品时没有这一块，图也不出现 */
@@ -798,7 +800,7 @@ PAGES.home = async el => {
   let last = null;
   for (const [p, e] of Object.entries(S.data.skus || {})) for (const g of (e.log || [])) if (g.to === '已批准' && (!last || g.time > last.time)) last = {p, time: g.time};
   if (last) { const s = skuBy(last.p); if (s) root.append(mbEl('div', 'mb-notice', mbEl('span', 'mb-tag', '最新'), mbEl('span', 'mb-nt', `${s.short}　已批示　${String(last.time).slice(0, 10).replace(/-/g, '/')}`))); }
-  // 轮播：小房间（翻面是待修正）、待生成、待审核、待批示
+  // 轮播：待生成、小房间（翻面是待修正）、待审核、待批示——跟下面四个数字同一个顺序；进来停在第二张小房间
   const listOf = st => S.skus.filter(s => stOf(s) === st);
   const listSlide = (st, cls) => {
     const list = listOf(st), l = mbEl('div', 'mb-l');
@@ -824,7 +826,8 @@ PAGES.home = async el => {
   });
   fb.onclick = e => { e.stopPropagation(); s0.classList.remove('flip'); };
   s0.append(room, flip);
-  const slides = [s0, ...[['待生成'], ['待审核', 'dk'], ['待批示']].map(([st, c]) => { const d = mbEl('div', 'mb-slide'); d.append(listSlide(st, c)); return d; })];
+  const [sA, sC, sD] = [['待生成'], ['待审核', 'dk'], ['待批示']].map(([st, c]) => { const d = mbEl('div', 'mb-slide'); d.append(listSlide(st, c)); return d; });
+  const slides = [sA, s0, sC, sD], HOME_I = 1;
   const cl0 = slides[0].cloneNode(true), clN = slides[slides.length - 1].cloneNode(true);  // 头尾各接一张复制的，让最后一张往前接回第一张（一直照顺序转）
   car.append(clN, ...slides, cl0);
   const dots = mbEl('div', 'mb-dots'), dl = slides.map((_, i) => { const d = mbEl('i'); d.onclick = () => goSlide(i); return d; }); dots.append(...dl);
@@ -833,7 +836,7 @@ PAGES.home = async el => {
   const mark = i => { cur = i; dl.forEach((d, j) => d.classList.toggle('on', j === cur)); };
   const jump = pos => { car.style.scrollSnapType = 'none'; car.scrollLeft = pos * step(); car.offsetWidth; car.style.scrollSnapType = ''; };
   const goSlide = i => { const pos = i + 1; mark((i + N) % N); car.scrollTo({left: pos * step(), behavior: 'smooth'}); };
-  mark(0);
+  mark(HOME_I);
   car.addEventListener('scroll', () => {
     if (!step()) return;
     const pos = Math.round(car.scrollLeft / step()); mark(((pos - 1) % N + N) % N);
@@ -843,13 +846,13 @@ PAGES.home = async el => {
   car.addEventListener('touchend', () => { hold = false; }, {passive: true});
   let idle = 0;  // 每秒数一次，数满 10 秒才换；手指按着、翻到待修正、弹窗开着的时候不数，之后重新从 0 数
   MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden || document.querySelector('.mask')) { idle = 0; return; } if (++idle >= 10) { idle = 0; goSlide(cur + 1); } }, 1000);
-  let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
+  let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(HOME_I + 1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
   const pBoard = mbPerm('home.board');  // 状态看板的权限：不显示就不画轮播和数字；变灰就只能看、不能点
   if (pBoard === 'gray') car.classList.add('mb-dim');
   if (pBoard !== 'hide') root.append(car, dots);
   // 四个数字
   const stat = mbEl('div', 'mb-stat');
-  [['待生成', 1], ['待修正', 0], ['待审核', 2], ['待批示', 3]].forEach(([st, idx]) => {
+  [['待生成', 0], ['待修正', 1], ['待审核', 2], ['待批示', 3]].forEach(([st, idx]) => {
     const n = listOf(st).length, d = mbEl('div', 'mb-st' + (n === 0 ? ' zero' : st === '待批示' ? ' hot' : ''), mbEl('div', 'mb-sn', String(n)), mbEl('div', 'mb-sl2', st));
     d.onclick = () => { goSlide(idx); if (st === '待修正') s0.classList.add('flip'); };
     stat.append(d);
@@ -972,6 +975,7 @@ PAGES.products = async el => {
     pg.append(mbEl('span', null, `共 ${list.length} 条 · `, szw), mbEl('span', null, prev, `　${f.page} / ${pages}　`, next));
     pg.style.display = list.length ? '' : 'none';
     upd();
+    requestAnimationFrame(() => { try { mbFill(grid.parentElement); } catch (e) {} });  // 商品少时浅色那块刚好到画面最底，不多出空白
   };
   fillTypes();
   catSel.onchange = () => { fillTypes(); f.page = 1; draw(); };
@@ -1066,7 +1070,7 @@ function mbTabGo(name) {
   const i = names.indexOf(mbPTab), j = names.indexOf(name);
   if (j < 0 || i === j) return;
   if (i < 0 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { mbPTab = mbPSel = name; mbPageFix(); return; }
-  const an = mbPAnim = {to: name, t0: performance.now()}, D = 200;
+  const an = mbPAnim = {to: name, t0: performance.now()}, D = 300;
   mbPTab = name; mbPageFix();  // 下面的内容一点就换，不等粉色块到位
   const step = now => {
     if (mbPAnim !== an) return;
@@ -1344,24 +1348,25 @@ function mbReqFix() {
 }
 /* ———————————————— 档案总览：清单一整块；点文件换成文件内容；按钮按「{ 管理文件夹 }／{ 管理文件 }」才出现一排 */
 let mbFOpen = false, mbFKey = '';
+const MB_FILE_PAGES = ['files', 'rules', 'legal'];  // 档案总览、文案规则、平台法规是同一个页面做出来的，排法一样
 function mbFilesFix() {
   if (!MB_ON) return;
   let page = ''; try { page = route().page; } catch (e) {}
-  if (page !== 'files') return;
+  if (!MB_FILE_PAGES.includes(page)) return;
   const main = document.querySelector('#main'), ph = main && main.querySelector(':scope > .phead'), split = main && main.querySelector(':scope > .split');
   if (!ph || !split) return;
   const tree = split.querySelector(':scope > .tree'), viewer = split.querySelector(':scope > .viewer'), h1 = ph.querySelector('h1'); if (!tree || !viewer || !h1) return;
   const bn = p => p.replace(/\/+$/, '').split('/').pop();
   let path = ''; try { path = decodeURIComponent(location.hash.replace(/^#\/[^/]+\/?/, '')); } catch (e) {}
   const isFile = !!path && !S._treeIsDir && !!viewer.querySelector('.fv-h');
-  const k = (isFile ? 'f:' : 't:') + path; if (k !== mbFKey) { mbFKey = k; mbFOpen = false; }
+  const k = page + (isFile ? ':f:' : ':t:') + path; if (k !== mbFKey) { mbFKey = k; mbFOpen = false; }
   ph.classList.add('mb-rvh'); ph.classList.toggle('mb-flh', isFile); split.classList.add('mb-fl'); split.classList.toggle('mb-file', isFile); split.classList.toggle('mb-tree', !isFile);
   // 按钮：按的是原本那一颗；不显示的不画，变灰的画出来但按不了
   const btns = [...(isFile ? viewer.querySelectorAll('.fv-acts > .btn') : tree.querySelectorAll('.tree-tools > .btn'))].filter(b => b.style.display !== 'none' && !b.classList.contains('perm-hide'));
   let cr = main.querySelector(':scope > .mb-flc');
   if (isFile) {  // 左上「档案总览 / 文件夹名」，点了回清单
     if (!cr) { cr = mbEl('div', 'mb-flc', mbEl('span', 'mb-cr')); ph.after(cr); }
-    const c = cr.querySelector('.mb-cr'), dir = path.includes('/') ? path.replace(/\/[^/]*$/, '') : '', title = h1.textContent.trim(), sig = title + ' / ' + (dir ? bn(dir) : '');
+    const c = cr.querySelector('.mb-cr'), dir = path.includes('/') ? path.replace(/\/[^/]*$/, '') : '', title = ((MENU.flatMap(m => [m, ...(m[2] || [])]).find(m => m[0] === page) || [])[1]) || h1.textContent.trim(), sig = title + ' / ' + (dir ? bn(dir) : '');
     if (c.dataset.sig !== sig) { c.dataset.sig = sig; const u = document.createElement('u'); u.textContent = title; c.replaceChildren(u, dir ? ' / ' + bn(dir) : ''); }
     c.onclick = () => { S._treeIsDir = true; go(page, dir); };
   } else if (cr) { cr.remove(); cr = null; }
@@ -1510,21 +1515,21 @@ function mbFillPage(page) {
   const q = s => document.querySelector(s);
   if (page === 'review' || page === 'approve') mbFill(q('#main .qgrid.mb-rv:not(.mb-empty) section.panel.mb-tabp:not(.mb-hide)') || q('#main .qgrid.mb-rv.mb-empty > .mb-qempty'));
   else if (page === 'requests') mbFill(q('#main section.panel.mb-rqp:not(.mb-hide)'));
-  else if (page === 'files') mbFill(q('#main .split.mb-fl.mb-tree > .tree') || q('#main .split.mb-fl.mb-file > .viewer .fv-b'));
+  else if (MB_FILE_PAGES.includes(page)) mbFill(q('#main .split.mb-fl.mb-tree > .tree') || q('#main .split.mb-fl.mb-file > .viewer .fv-b'));
   else if (page === 'series') mbFill(q('#main > .mb.mb-srs > .mb-lower') || q('#main > .mb.mb-srl > .mb-lower') || q('#main .qgrid.mb-sr.mb-l3 .qmain > section.panel:not(.mb-hide)'));
 }
-function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (page === 'files') mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); } catch (e) {} }
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (MB_FILE_PAGES.includes(page)) mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); } catch (e) {} }
 let mbObs = null;
 const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
 // 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
 const mbProductSoon = () => { if (mbPT) return; mbPT = requestAnimationFrame(() => { mbPT = 0; mbFixNow(); }); };
-for (const pgName of ['review', 'approve', 'requests', 'files', 'series']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
+for (const pgName of ['review', 'approve', 'requests', 'files', 'rules', 'legal', 'series']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
 const mbProd1 = PAGES.product;
 PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; };
 // 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
-mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve|requests|files|series)/.test(location.hash)) mbProductSoon(); });
+mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve|requests|files|rules|legal|series)/.test(location.hash)) mbProductSoon(); });
 mbObs.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
-window.addEventListener('resize', () => { if (MB_ON && /^#\/(review|approve|requests|files|series)/.test(location.hash)) mbProductSoon(); });
+window.addEventListener('resize', () => { if (!MB_ON) return; if (/^#\/(review|approve|requests|files|rules|legal|series)/.test(location.hash)) mbProductSoon(); else if (/^#\/products/.test(location.hash)) { try { mbFill(document.querySelector('#main .mb > .mb-lower')); } catch (e) {} } });
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
 let mbBusy = false;
