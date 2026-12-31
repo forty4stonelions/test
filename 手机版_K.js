@@ -454,7 +454,14 @@ html.mob .mb-tabp .copy-sec.mb-long > .cp-host{padding-top:26px!important}
 html.mob .mb-tabp .copy-sec.mb-long pre.copy-text{padding-top:26px!important}
 /* 没有待审核／待批示的商品：一整块平的浅色块，中间一行灰字 */
 html.mob .qgrid.mb-rv.mb-empty > *:not(.mb-qempty){display:none!important}
-html.mob .qgrid.mb-rv .mb-qempty{display:flex;align-items:center;justify-content:center;min-height:60vh;background:#fbf7f6;font-size:13px;color:#535353;opacity:.75}
+html.mob .qgrid.mb-rv .mb-qempty{display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 94px);background:#fbf7f6;font-size:13px;color:rgba(83,83,83,.75)}
+html.mob .qgrid.mb-rv.mb-empty{margin-bottom:0!important;padding-bottom:0!important}
+/* 「AI 需确认事项」「AI 句式编号」：不另外开分页，排在检查分页里、规则库命中下面，各一个带标签的框；内容整段排出来，不在框里自己滚 */
+html.mob .qgrid.mb-rv section.panel.mb-gone{display:none!important}
+html.mob .qgrid.mb-rv .mb-tabp pre.need-box{max-height:none!important;overflow:visible!important}
+html.mob .qgrid.mb-rv .mb-tabp .ws-win > pre.copy-text{white-space:pre-wrap!important;word-break:break-all;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:13px;line-height:1.7}
+html.mob .qgrid.mb-rv .mb-tabp .ws-win > details.ai-basis{margin:12px 0 0;font-size:13px}
+html.mob .qgrid.mb-rv .mb-tabp .ws-win > details.ai-basis pre.copy-text{white-space:pre-wrap!important;word-break:break-all;margin:8px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 /* 草稿的「对照已批准版／只看草稿」切换：放在草稿分页最上面 */
 html.mob .qgrid.mb-rv .mb-tabp .mb-mode{margin:6px 0 2px}
 html.mob .qgrid.mb-rv .mb-tabp .mb-mode select{width:100%;box-sizing:border-box;font-size:13px}
@@ -944,8 +951,8 @@ function mbProductFix() {
 function mbLongLabel(root) { for (const t of root.querySelectorAll('.copy-sec > .copy-sec-t')) { if (t.offsetHeight > 34 && t.querySelector('.muted.sm')) t.parentElement.classList.add('mb-long'); } }
 /* ———————————————— 人工审核／主管批示（手机）：两页同一套版面
    商品清单改成一行下拉选单；下面几块改成分页（草稿、主档、检查、〔需确认〕、〔句式〕、审核／批示）；每一组放进带标签的框 */
-const MB_Q_TAB = {'程序检查': '检查', '商品主档要点': '主档', 'AI 需确认事项': '需确认', 'AI 句式编号': '句式'};
-const MB_Q_RANK = {'草稿': 0, '主档': 1, '检查': 2, '需确认': 3, '句式': 4};
+const MB_Q_TAB = {'程序检查': '检查', '商品主档要点': '主档'};
+const MB_Q_RANK = {'草稿': 0, '主档': 1, '检查': 2};
 function mbWrapGroups(root, headCls) {  // 把「小标题＋后面的内容」一组一组放进带标签的框
   if (!root || ![...root.children].some(k => k.classList.contains(headCls))) return;
   let w = null;
@@ -996,7 +1003,8 @@ function mbQueueFix() {
   const rvg = grid.querySelector('.rv-grid'); let bar = grid.querySelector('.mb-tabs');
   const all = rvg ? [...rvg.querySelectorAll('.rv-main > section.panel')].map((sec, i) => { const t = sec.querySelector(':scope > .panel-h .panel-t'), title = t ? t.textContent.trim() : ''; return {sec, title, name: MB_Q_TAB[title] || (i === 0 ? '草稿' : title), side: false}; }).concat([...rvg.querySelectorAll('.rv-side > section.panel')].map(sec => ({sec, title: '', name: page === 'review' ? '审核' : '批示', side: true}))) : [];
   if (!all.length) { if (bar) bar.remove(); return; }
-  const secs = all.map((x, i) => ({...x, k: x.side ? 9 : (x.name in MB_Q_RANK ? MB_Q_RANK[x.name] : 5), i})).sort((a, b) => a.k - b.k || a.i - b.i);
+  const ai = all.filter(x => !x.side && /^AI /.test(x.title));  // 「AI 需确认事项」「AI 句式编号」不开分页
+  const secs = all.filter(x => !ai.includes(x)).map((x, i) => ({...x, k: x.side ? 9 : (x.name in MB_Q_RANK ? MB_Q_RANK[x.name] : 5), i})).sort((a, b) => a.k - b.k || a.i - b.i);
   if (!bar) { bar = mbEl('div', 'mb-tabs'); rvg.before(bar); }
   const tsig = secs.map(x => x.name).join('|');
   if (bar.dataset.sig !== tsig) { bar.dataset.sig = tsig; bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => mbTabGo(x.name); return sp; })); bar.classList.toggle('mb-many', secs.length > 4); }
@@ -1024,14 +1032,32 @@ function mbQueueFix() {
       const st = pb.querySelector('.sub-t'); if (st) mbWrapGroups(st.parentElement, 'sub-t');
     }
   }
+  // 「AI 需确认事项」「AI 句式编号」：排进检查分页（没有检查分页时排在草稿最下面），各一个带标签的框；权限照电脑版那一块
+  const hostTab = secs.find(x => x.name === '检查') || secs.find(x => x.name === '草稿');
+  for (const x of ai) {
+    x.sec.classList.add('mb-gone');
+    const host = hostTab && hostTab.sec.querySelector(':scope > .panel-b'), spb = x.sec.querySelector(':scope > .panel-b'); if (!host) continue;
+    const key = x.title.replace(/（.*$/, ''), id = /需确认/.test(key) ? page + '.need' : /句式/.test(key) ? page + '.kus' : '', v = id ? mbPerm(id) : 'ok';
+    let box = [...host.querySelectorAll('.ws-win[data-ai]')].find(b => b.dataset.ai === key);
+    if (v === 'hide') { if (box) box.remove(); continue; }
+    if (spb && spb.childNodes.length) {
+      if (!box) { box = mbEl('div', 'ws-win'); box.dataset.ai = key; const first = host.querySelector('.ws-win'), cont = first ? first.parentElement : host; cont.insertBefore(box, cont.querySelector(':scope > .mb-note') || cont.querySelector(':scope > .mb-btm') || null); }
+      box.replaceChildren(mbEl('div', 'ws-win-t', key), ...spb.childNodes);
+    }
+    if (box) box.classList.toggle('mb-off', v === 'gray' || x.sec.classList.contains('perm-gray'));
+  }
 }
 function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); }
-const mbProductSoon = () => { clearTimeout(mbPT); mbPT = setTimeout(() => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } }, 60); };
-for (const pgName of ['review', 'approve']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) mbProductSoon(); return r; }; }
+let mbObs = null;
+const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
+// 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
+const mbProductSoon = () => { if (mbPT) return; mbPT = requestAnimationFrame(() => { mbPT = 0; mbFixNow(); }); };
+for (const pgName of ['review', 'approve']) { const f0 = PAGES[pgName]; if (f0) PAGES[pgName] = async function () { const r = await f0.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; }; }
 const mbProd1 = PAGES.product;
-PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) mbProductSoon(); return r; };
+PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) { mbFixNow(); mbProductSoon(); } return r; };
 // 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
-new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve)/.test(location.hash)) mbProductSoon(); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
+mbObs = new MutationObserver(() => { if (MB_ON && /^#\/(product\/|review|approve)/.test(location.hash)) mbProductSoon(); });
+mbObs.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
 let mbBusy = false;
