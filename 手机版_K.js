@@ -115,6 +115,7 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 12px 8px}
 .mb-tile{position:relative;background:#fff;border-radius:12px;overflow:hidden;padding:0 0 10px;cursor:pointer}
 .mb-tile .mb-im{aspect-ratio:1/1;background-color:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:30px 18px 6px}
+.mb-tile .mb-im.none{display:flex;align-items:center;justify-content:center;color:#a48c92;font-size:12px}
 .mb-tile .mb-tg{position:absolute;left:0;top:0;font-size:10px;padding:2px 10px;border-radius:12px 0 10px 0;font-weight:700}
 .mb-tg.s-待生成{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #dbcccb}
 .mb-tg.s-待审核{background:#535353;color:#fff}
@@ -131,9 +132,9 @@ html.mob #main{position:static!important;inset:auto!important;margin:0!important
 .mb-pg span{cursor:pointer}
 .mb-pg .mb-psz{position:relative;display:inline-block}
 .mb-pg .mb-psz select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
-/* 弹窗：宽度固定（左右留边），最宽 420px；高度最多画面八成，内容超过就在弹窗里上下滑 */
+/* 弹窗：手机上所有弹窗同一个宽度——画面的 76%，最宽 300px；高度最多画面八成，内容超过就在弹窗里上下滑 */
 html.mob .mask{padding:24px 14px!important;align-items:center!important}
-html.mob .mask .dlg,html.mob .mask .dlg.wide{width:100%!important;max-width:420px!important;max-height:80vh!important;display:flex!important;flex-direction:column!important}
+html.mob .mask .dlg,html.mob .mask .dlg.wide{width:76vw!important;max-width:300px!important;max-height:80vh!important;display:flex!important;flex-direction:column!important}
 html.mob .mask .dlg-h,html.mob .mask .dlg-f{flex:none!important}
 html.mob .mask .dlg-b{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:14px 16px!important}
 /* 弹窗下面的按钮：手机游戏那种大按钮，横着占满一整条，高 48px；两颗就一左一右各占一半 */
@@ -141,15 +142,14 @@ html.mob .mask .dlg-f,html.mob .ws-rc .dlg-f{display:flex!important;gap:10px!imp
 html.mob .ws-rc .dlg-f{padding:14px 0 0!important}
 html.mob .mask .dlg-f .btn,html.mob .ws-rc .dlg-f .btn{flex:1 1 0!important;min-width:0!important;height:48px!important;min-height:48px!important;line-height:48px!important;padding:0 26px!important;font-size:16px!important;text-align:center!important;justify-content:center!important;white-space:nowrap!important}
 /* 商品卡片：手机上用没有 sku 的物品卡片那个版本——上面缩图、下面丝带上的商品名，资讯不放 */
-html.mob .mask .dlg:has(.ws-ic.ws-g){width:76vw!important;max-width:300px!important}  /* 商品卡片的框收窄 */
 html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:stretch!important;gap:0!important}
 html.mob .ws-ic.ws-g .ws-g-left{width:auto!important;align-items:stretch!important}
 html.mob .ws-ic.ws-g .ws-ic-cv{width:100%!important;height:auto!important;aspect-ratio:1/1}  /* 缩图放大：撑满框里面的宽度 */
 html.mob .ws-ic.ws-g .ws-ic-none{font-size:12px!important}
 html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important;align-self:center!important}
 html.mob .ws-ic.ws-g .ws-g-right{display:none!important}
-/* 提示：小弹窗 */
-.mb-toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:2147483600;width:max-content;max-width:82vw;background:#fbf7f6;color:#000;border:2px solid #000;border-radius:14px;padding:12px 18px;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:center;word-break:break-all;box-sizing:border-box}
+/* 提示：黑色说明框 */
+.mb-toast{position:fixed;left:12vw;right:12vw;bottom:14vh;z-index:2147483600;box-sizing:border-box;background:#000;color:#fbf7f6;box-shadow:0 0 0 3px #fbf7f6,0 0 0 6px #000;padding:3.6vw 4.2vw;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:3.9vw;line-height:1.7;letter-spacing:.02em;text-align:left;word-break:break-all}
 /* 侧边菜单 */
 .mb-ov{position:fixed;inset:0;background:rgba(42,24,24,.35);z-index:900;display:none}
 .mb-dw{position:fixed;left:0;top:0;bottom:0;width:76%;background:var(--bg);z-index:901;display:none;flex-direction:column;overflow-y:auto}
@@ -174,10 +174,12 @@ html.mb-open .mb-dw{display:flex}
 .mb-dw li.on i{background:#000}
 .mb-dw li.sub{padding:9px 12px 9px 36px;font-size:13px;color:#555}
 .mb-dw li.sub i{width:8px;height:8px}
+.mb-dw li.sub.hide{display:none}
+.mb-dw li .mb-sa{margin-left:auto;padding:4px 6px;font-size:13px}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
-/* ———————————————— 提示：手机上是小弹窗，几秒后自己消失，点一下也会关 */
+/* ———————————————— 提示：手机上是黑色说明框，几秒后自己消失，点一下也会关 */
 toast = function (msg, ms = 2400) {
   for (const old of document.querySelectorAll('.mb-toast')) old.remove();
   const t = document.createElement('div'); t.className = 'mb-toast'; t.setAttribute('role', 'status'); t.textContent = String(msg);
@@ -243,9 +245,18 @@ function mbDrawMenu() {
   opc.append(opBox, arw, opx);
   const {page} = route(), k = NAV_OF[page] || page;
   const ul = mbEl('ul');
-  const li = (key, label, sub) => { const l = mbEl('li', (sub ? 'sub' : '') + (key === k || (sub && key === page) ? ' on' : ''), mbEl('i'), label); l.onclick = () => { close(); mbLeave('#/' + key); }; return l; };
-  for (const [key, label, subs] of MENU) { ul.append(li(key, label)); if (subs) for (const [sk, st] of subs) ul.append(li(sk, st, true)); }
-  if (page === 'series') for (const l of ul.children) if (!l.classList.contains('sub')) l.classList.remove('on');
+  const subKeys = MENU.flatMap(m => (m[2] || []).map(x => x[0]));
+  const li = (key, label, sub) => { const l = mbEl('li', (sub ? 'sub' : '') + ((sub ? key === page : key === k && !subKeys.includes(page)) ? ' on' : ''), mbEl('i'), label); l.onclick = () => { close(); mbLeave('#/' + key); }; return l; };
+  for (const [key, label, subs] of MENU) {
+    const row = li(key, label); ul.append(row);
+    if (!subs) continue;
+    // 子项平时收起来，按右边的 ▾ 才展开；现在就在子项那一页的话，自动展开
+    let open = subs.some(([sk]) => sk === page);
+    const rows = subs.map(([sk, st]) => li(sk, st, true)), arw = mbEl('span', 'mb-sa');
+    const show = () => { arw.textContent = open ? '▴' : '▾'; rows.forEach(r => r.classList.toggle('hide', !open)); };
+    arw.onclick = e => { e.stopPropagation(); open = !open; show(); };
+    row.append(arw); ul.append(...rows); show();
+  }
   dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, 'CICIBELLA'), x), opc, ul);
 }
 
@@ -302,7 +313,8 @@ PAGES.home = async el => {
   }, {passive: true});
   car.addEventListener('touchstart', () => { hold = true; }, {passive: true});
   car.addEventListener('touchend', () => { hold = false; }, {passive: true});
-  MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden) return; goSlide(cur + 1); }, 10000);
+  let idle = 0;  // 每秒数一次，数满 10 秒才换；手指按着、翻到待修正、弹窗开着的时候不数，之后重新从 0 数
+  MB_TIMER = setInterval(() => { if (!document.body.contains(car)) { clearInterval(MB_TIMER); return; } if (hold || s0.classList.contains('flip') || document.hidden || document.querySelector('.mask')) { idle = 0; return; } if (++idle >= 10) { idle = 0; goSlide(cur + 1); } }, 1000);
   let tries = 0; const init = () => { if (slides[0].offsetWidth) { jump(1); return; } if (++tries < 120) requestAnimationFrame(init); }; requestAnimationFrame(init);
   root.append(car, dots);
   // 四个数字
@@ -397,7 +409,8 @@ PAGES.products = async el => {
     grid.innerHTML = '';
     for (const s of shown) {
       const st = stOf(s), pic = mbEl('div', 'mb-im');
-      if (s.previews[0]) objURL(s.previews[0]).then(u => { pic.style.backgroundImage = `url("${u}")`; }).catch(() => {});
+      const noPic = () => { pic.classList.add('none'); pic.textContent = '无预览图'; };
+      if (s.previews[0]) objURL(s.previews[0]).then(u => { pic.style.backgroundImage = `url("${u}")`; }).catch(noPic); else noPic();
       const t = mbEl('div', 'mb-tile' + (sel.has(s.path) ? ' picked' : ''), pic, mbEl('span', 'mb-tg s-' + st, st), manage() ? mbEl('span', 'mb-cb') : null, mbEl('div', 'mb-nm', s.short), mbEl('div', 'mb-sk', oneline(s.code)));
       t.onclick = () => { if (!manage()) { go('product', s.path); return; } if (sel.has(s.path)) sel.delete(s.path); else sel.add(s.path); t.classList.toggle('picked', sel.has(s.path)); upd(); };
       grid.append(t);
