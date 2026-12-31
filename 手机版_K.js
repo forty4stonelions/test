@@ -148,6 +148,30 @@ html.mob .ws-ic.ws-g .ws-ic-cv{width:100%!important;height:auto!important;aspect
 html.mob .ws-ic.ws-g .ws-ic-none{font-size:12px!important}
 html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important;align-self:center!important}
 html.mob .ws-ic.ws-g .ws-g-right{display:none!important}
+/* 弹窗按钮：字长放不下就上下排（每颗一整条） */
+html.mob .mask .dlg-f.mb-stack{flex-direction:column-reverse!important;gap:10px!important}
+html.mob .mask .dlg-f.mb-stack .btn{flex:none!important;width:100%!important}
+/* 多行输入框：手机上不给拖拉改大小 */
+html.mob textarea{resize:none!important}
+/* 导入 AI 结果：贴上后输入框缩到四五行；认出的商品一个一格（商品名／sku／状态＋版本／说明） */
+html.mob .mask .imp-prev > p.muted{display:none!important}
+html.mob .mask .mb-imp textarea:not(:placeholder-shown){height:8.2em!important;min-height:0!important}
+html.mob .mask .imp-prev .tw{overflow:visible!important}
+html.mob .mask .imp-prev table,html.mob .mask .imp-prev tbody,html.mob .mask .imp-prev tr,html.mob .mask .imp-prev td{display:block!important;width:auto!important;border:0!important;padding:0!important}
+html.mob .mask .imp-prev thead{display:none!important}
+html.mob .mask .imp-prev tr{position:relative;padding:12px 0 12px 34px!important;border-top:1px dotted #999!important}
+html.mob .mask .imp-prev td.cb{position:absolute;left:0;top:12px}
+html.mob .mask .imp-prev td{white-space:normal!important;line-height:1.6!important}
+html.mob .mask .imp-prev td:nth-child(n+5):nth-child(-n+8){display:none!important}
+html.mob .mask .imp-prev td:nth-child(3),html.mob .mask .imp-prev td:nth-child(4){display:inline!important}
+html.mob .mask .imp-prev td:nth-child(4)::before{content:"　"}
+/* 已生成 AI资料包：「资料」栏只写名字、加宽、折行 */
+html.mob .mask .mb-bun .dlg-b .tw table{table-layout:fixed!important;width:100%!important}
+html.mob .mask .mb-bun .dlg-b .tw th:nth-child(1){width:50%}
+html.mob .mask .mb-bun .dlg-b .tw th:nth-child(2){width:32%}
+html.mob .mask .mb-bun .dlg-b .tw th:nth-child(3){width:18%}
+html.mob .mask .mb-bun .dlg-b .tw th,html.mob .mask .mb-bun .dlg-b .tw td{padding-left:6px!important;padding-right:6px!important}
+html.mob .mask .mb-bun .path-cell{word-break:break-all!important}
 /* 提示：黑色说明框 */
 .mb-toast{position:fixed;left:12vw;right:12vw;bottom:14vh;z-index:2147483600;box-sizing:border-box;background:#000;color:#fbf7f6;box-shadow:0 0 0 3px #fbf7f6,0 0 0 6px #000;padding:3.6vw 4.2vw;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:3.9vw;line-height:1.7;letter-spacing:.02em;text-align:left;word-break:break-all}
 /* 侧边菜单 */
@@ -176,6 +200,28 @@ html.mb-open .mb-dw{display:flex}
 .mb-dw li.sub i{width:8px;height:8px}
 .mb-dw li.sub.hide{display:none}
 .mb-dw li .mb-sa{margin-left:auto;padding:4px 6px;font-size:13px}
+/* 菜单版型：粉色标题条、浅色底、人头图示、每项之间细线、子项跟上一行同一格、最下面固定一条放手动刷新／登出 */
+.mb-dw{background:#fbf7f6!important}
+.mb-dw .mb-hd{background:#e3d3d3;padding:16px 18px!important}
+.mb-dw .mb-hd .mb-x{font-size:20px}
+.mb-dw .mb-opc{margin:0 8px!important;background:transparent!important;border-radius:0!important;padding:16px 10px 18px!important;gap:0 14px;justify-content:flex-start!important}
+.mb-dw .mb-av{width:52px;height:52px;border-radius:50%;background:#e3d3d3;flex-shrink:0;overflow:hidden;line-height:0}
+.mb-dw .mb-opc .mb-arw{margin-left:auto}
+.mb-dw .mb-opx{border-top:0!important;margin-top:8px!important;padding-left:66px}
+.mb-dw ul{padding:0 8px 20px!important}
+.mb-dw li{border-radius:0!important;padding:17px 14px!important;background:transparent!important}
+.mb-dw li:not(.sub){border-top:1.5px solid #e3d3d3}
+.mb-dw li.sub{padding:4px 14px 16px 40px!important}
+.mb-dw ul::after{content:"";display:block;border-top:1.5px solid #e3d3d3}
+.mb-dw li .mb-sa{font-size:15px!important;padding:6px 8px!important}
+.mb-dw .mb-opc .mb-arw,.mb-dw .mb-opx{display:none!important}
+.mb-dw .mb-ft2{margin-top:auto;background:#f1e9e8;padding:10px 26px 14px;font-size:13px}
+.mb-dw .mb-ft2 div{padding:9px 0;cursor:pointer}
+.mb-dw li{height:54px!important;padding:0 14px!important;box-sizing:border-box!important}
+.mb-dw li.sub{height:38px!important;padding:0 14px 0 40px!important;margin-top:-6px;margin-bottom:10px}
+.mb-dw li .mb-sa{padding:0 8px!important;line-height:1!important}
+.mb-dw .mb-ft2{display:flex!important;flex-direction:column;gap:20px;padding:20px 26px!important;line-height:1}
+.mb-dw .mb-ft2 div{padding:0!important}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -198,6 +244,28 @@ function mbThingCard(t) {
   let cl = null;
   modal({title: '物品卡片', body: h('div', {class: 'ws-ic ws-g'}, left), wide: true, onOpen: (b, close) => { wsIcNoX(b); cl = close; WS_IC_OPEN.add(close); }}).then(() => { WS_IC_OPEN.delete(cl); });
 }
+
+/* ———————————————— 弹窗：打开之后照手机的样子整理（按钮上下排、导入弹窗和资料包弹窗的字缩短） */
+const mbModal0 = modal;
+modal = function () {
+  const r = mbModal0.apply(this, arguments);
+  try {
+    const masks = document.querySelectorAll('.mask'), d = masks.length ? masks[masks.length - 1].querySelector('.dlg') : null;
+    if (d && !d.dataset.mb) {
+      d.dataset.mb = '1';
+      const f = d.querySelector('.dlg-f'), bs = f ? [...f.querySelectorAll('.btn')] : [], ti = d.querySelector('.dlg-h span'), title = ti ? ti.textContent : '';
+      if (bs.length > 1 && bs.some(b => b.textContent.trim().length > 5)) f.classList.add('mb-stack');
+      const p0 = d.querySelector('.dlg-b p');
+      if (d.querySelector('.imp-prev')) { d.classList.add('mb-imp'); if (p0) p0.textContent = '贴上 AI 回复的代码块，或上传 .md／.txt 文件。'; }
+      if (d.querySelector('.path-cell') && /^已生成/.test(title)) {
+        d.classList.add('mb-bun'); ti.textContent = '已生成 AI资料包';
+        const m = p0 && /^(.*?个文件，[^。]*)。/.exec(p0.textContent); if (m) p0.textContent = m[1] + '，已下载。把整个 zip 交给 AI。';
+        for (const c of d.querySelectorAll('.path-cell')) c.textContent = c.textContent.replace(/\/+$/, '').split('/').pop();
+      }
+    }
+  } catch (e) { console.warn('手机版弹窗', e); }
+  return r;
+};
 
 /* ———————————————— 小工具 */
 const mbEl = (tag, cls, ...ch) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const c of ch) if (c != null) e.append(c); return e; };
@@ -229,20 +297,14 @@ function mbDrawMenu() {
   const opc = mbEl('div', 'mb-opc'), inp = document.querySelector('header.top input.op') || document.querySelector('.mb-opc input.op');
   const opBox = mbEl('div', null, mbEl('div', 'mb-l', '操作人')); opBox.style.flex = '1'; opBox.style.minWidth = '0';
   if (inp) opBox.append(inp);
-  const arw = mbEl('span', 'mb-arw', '{ ▾ }'), opx = mbEl('div', 'mb-opx');
-  arw.onclick = () => {
-    const on = !opc.classList.contains('on');
-    opc.classList.toggle('on', on); arw.textContent = on ? '{ ▴ }' : '{ ▾ }';
-    if (!on) return;
-    opx.innerHTML = '';
-    const pop = document.querySelector('header.top .tpop');
-    if (pop) for (const c of pop.children) {
-      if (c.tagName === 'A' && c.textContent.trim() === '光标设置') continue;
-      if (c.tagName === 'A') { const d = mbEl('div', null, '{ ' + c.textContent.trim() + ' }'); d.onclick = () => { close(); c.click(); }; opx.append(d); }
-      else if (c.textContent.trim()) opx.append(mbEl('div', 'mb-l2', c.textContent.trim()));
-    }
-  };
-  opc.append(opBox, arw, opx);
+  const av = mbEl('div', 'mb-av'); av.innerHTML = '<svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="20" r="10" fill="#fbf7f6"/><path d="M6 52c0-13 9-20 20-20s20 7 20 20z" fill="#fbf7f6"/></svg>';
+  opc.append(av, opBox);
+  // 最下面固定一条：手动刷新、登出（用原本顶栏选单里的那几项；手机没有光标，不放「光标设置」）
+  const ft = mbEl('div', 'mb-ft2'), pop = document.querySelector('header.top .tpop');
+  if (pop) for (const c of pop.children) {
+    if (c.tagName !== 'A' || c.textContent.trim() === '光标设置') continue;
+    const d = mbEl('div', null, '{ ' + c.textContent.trim() + ' }'); d.onclick = () => { close(); c.click(); }; ft.append(d);
+  }
   const {page} = route(), k = NAV_OF[page] || page;
   const ul = mbEl('ul');
   const subKeys = MENU.flatMap(m => (m[2] || []).map(x => x[0]));
@@ -257,7 +319,7 @@ function mbDrawMenu() {
     arw.onclick = e => { e.stopPropagation(); open = !open; show(); };
     row.append(arw); ul.append(...rows); show();
   }
-  dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, 'CICIBELLA'), x), opc, ul);
+  dw.replaceChildren(mbEl('div', 'mb-hd', mbEl('b', null, 'CICIBELLA'), x), opc, ul, ...(ft.children.length ? [ft] : []));
 }
 
 /* ———————————————— 首页 */
