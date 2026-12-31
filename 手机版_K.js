@@ -41,8 +41,10 @@ html.mob .perm-login .pl-row{margin-left:1.4vw!important;margin-right:6px!import
 html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-top:5.4vw!important}
 html.mob .ws-pxs.ws-started .ws-c-act.perm-login,html.mob .ws-pxs .ws-c-act.perm-login{padding-bottom:5.4vw!important}
 html.mob .perm-login .pl-gap ~ .btn ~ .btn{display:none!important}
-/* 账号、密码输入框跟登入钮一样高（登入钮＝字高 6.72vw＋上下 4.4vw） */
-html.mob .perm-login .pl-row input{height:11.12vw!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+/* 账号、密码输入框连上下各 3px 的黑线，跟登入钮一样高（登入钮＝字高 6.72vw＋上下 4.4vw） */
+html.mob .perm-login .pl-row input{height:calc(11.12vw - 6px)!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+/* 登入画面黑框里第二行「线上数据库」手机不显示（只有一行的画面不受影响） */
+html.mob .ws-pxs .ws-c-big p + p.muted{display:none!important}
 /* 正在输入账号密码（键盘开着）：整组往上放，键盘不用推画面，密码栏和登入钮不会被挡 */
 html.mob.mb-kb .ws-pxs{justify-content:flex-start!important;padding-top:16vw!important;box-sizing:border-box!important}
 /* 手机不放：虚线票、光标小动物和脚印 */
@@ -243,6 +245,141 @@ html.mb-open .mb-dw{display:flex}
 .mb-dw li .mb-sa{padding:0 8px!important;line-height:1!important}
 .mb-dw .mb-ft2{display:flex!important;flex-direction:column;gap:20px;padding:20px 26px!important;line-height:1}
 .mb-dw .mb-ft2 div{padding:0!important}
+
+/* ———————————————— 商品页（手机） */
+/* 卡片上边不要圆角：顶栏下面直接接卡片的颜色；面包屑在卡片最上面 */
+html.mob #main > .crumb{margin:0!important;padding:22px 20px 0!important;font-size:12px;background:#fbf7f6}
+html.mob #main > section.prod-h{margin-top:0!important;padding:14px 20px 20px!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
+html.mob section.prod-h{display:block!important;height:auto!important;min-height:0!important}
+/* 商品图：撑满宽度，照比例不裁切（跟上一版一样） */
+html.mob section.prod-h > .pv{display:flex!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:0!important}
+html.mob section.prod-h > .pv img{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important}
+html.mob section.prod-h > .prod-info{display:block!important;width:auto!important;height:auto!important}
+/* 标题（商品名＋状态） */
+html.mob .prod-info > h1{margin:16px 0 0!important;flex-wrap:wrap;gap:8px;font-size:20px!important;line-height:1.35!important;word-break:break-all}
+/* 其余资料和按钮 */
+html.mob .prod-info > .name1{margin:10px 0 0!important;font-size:13px!important;line-height:1.6!important}
+html.mob .prod-info > .kv{margin:16px 0 0!important;grid-template-columns:84px minmax(0,1fr)!important;row-gap:10px!important;column-gap:12px!important;font-size:13px!important}
+html.mob .prod-info > .kv > *{min-width:0;word-break:break-all}
+html.mob .prod-info > .kv > a.path{font-size:11px!important;line-height:1.5!important;width:auto!important}
+html.mob .prod-info > .prod-acts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:18px 0 0!important;justify-items:center}
+html.mob .prod-info > .prod-acts .btn{height:44px!important;margin:0!important}
+/* 四个按钮：平时不显示；按右上「管理商品」才出现，排成一排（样子跟商品管理页那一排一样） */
+html.mob .prod-info > .prod-acts{display:none!important}
+html.mob #main > .crumb{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+html.mob #main > .crumb .mb-pa{font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
+html.mob #main > .crumb .mb-pa.done{color:var(--berry,#9c555d)}
+html.mob #main > .crumb .mb-cr{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.mob .mb-pacts{display:flex;justify-content:space-between;background:#fbf7f6;padding:14px 20px 0;font-size:11.5px;white-space:nowrap}
+html.mob .mb-pacts span{cursor:pointer}
+/* 上下都不要圆角：整块平的，用底色切开 */
+html.mob #main > section.prod-h{border-radius:0!important;margin-bottom:0!important}
+/* 四个小分页：底线款，颜色用 K 的（选中＝黑字＋莓色底线 #9c555d；没选＝灰字 #535353 淡一点；分隔线＝页面底色 #e3d3d3） */
+html.mob .mb-tabs{display:flex;margin:12px 0 0;background:#fbf7f6;padding:0 8px;border-bottom:1px solid #e3d3d3}
+html.mob .mb-tabs span{flex:1;text-align:center;padding:14px 0 11px;font-size:14px;color:#535353;opacity:.6;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+html.mob .mb-tabs span.on{color:#000;opacity:1;border-bottom-color:#f2b8cc}
+html.mob #main > section.panel.mb-tabp{margin:0!important;border-radius:0!important;min-height:60vh}
+html.mob #main > section.panel.mb-tabp.mb-hide{display:none!important}
+html.mob #main > section.panel.mb-tabp > .panel-h .panel-t{display:none!important}
+html.mob #main > section.panel.mb-tabp > .panel-h.mb-nohead{display:none!important}
+/* —— 分页里面的内容照手机宽度排 —— */
+/* 文案：一栏，跟画面一样宽，长的档名和文字自己换行 */
+html.mob .mb-tabp .copy-cols{grid-template-columns:minmax(0,1fr)!important}
+html.mob .mb-tabp .copy-col,html.mob .mb-tabp .copy-sec,html.mob .mb-tabp .copy-cap{width:auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
+html.mob .mb-tabp .copy-cap{white-space:normal!important}
+html.mob .mb-tabp .copy-cap a.path{word-break:break-all}
+html.mob .mb-tabp pre.copy-text{white-space:pre-wrap!important;word-break:break-all;overflow-wrap:anywhere}
+/* 主档：栏位名在上、内容在下，各占整行 */
+html.mob .mb-tabp .ws-win .tw{overflow:visible!important}
+html.mob .mb-tabp table.kvt,html.mob .mb-tabp table.kvt tbody,html.mob .mb-tabp table.kvt tr{display:block!important;width:auto!important}
+html.mob .mb-tabp table.kvt th{display:block!important;width:auto!important;padding:10px 0 2px!important;border:0!important;text-align:left;font-size:12px}
+html.mob .mb-tabp table.kvt td{display:block!important;width:auto!important;padding:0 0 10px 0!important;word-break:break-all;overflow-wrap:anywhere}
+html.mob .mb-tabp .panel-h .ph{flex-wrap:wrap;gap:8px}
+html.mob .mb-tabp .panel-h .ph a.path{word-break:break-all}
+/* 文件：文件夹清单在上，里面的档案在下，各占整行 */
+html.mob .mb-tabp .skufiles{grid-template-columns:minmax(0,1fr)!important;row-gap:28px!important}
+html.mob .mb-tabp .skufiles .ws-fls,html.mob .mb-tabp .skufiles .sf{width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box}
+html.mob .mb-tabp .skufiles .sf-l a.path{word-break:break-all}
+html.mob .mb-tabp .skufiles .ws-fls{grid-column:1!important;grid-row:1!important}
+html.mob .mb-tabp .skufiles .sf{grid-column:1!important;grid-row:2!important;justify-self:stretch!important;align-self:start!important;left:auto!important;top:auto!important;transform:none!important}
+html.mob .mb-tabp .skufiles .ws-fls > div{width:auto!important}
+html.mob .mb-tabp .mb-btm .btn{min-width:58px!important;padding:0 16px!important;white-space:nowrap}
+/* 里面的框左右留一样宽（原本是电脑版的固定宽度和右边留白，所以偏左） */
+html.mob .mb-tabp > .panel-b{padding-left:16px!important;padding-right:16px!important}
+html.mob .mb-tabp .copy-sec,html.mob .mb-tabp .ws-win,html.mob .mb-tabp .skufiles .sf{width:auto!important;max-width:none!important;margin-left:2px!important;margin-right:6px!important;box-sizing:border-box!important}
+html.mob .mb-tabp .ws-wins,html.mob .mb-tabp .panel-b > .tw{width:auto!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+html.mob .mb-tabp .cp-host.cp-box{width:auto!important;margin-right:0!important}
+/* 手机不放复制钮（放不下就拿掉）：标签照原样，字排满整个框 */
+html.mob .mb-tabp pre.copy-text{padding-right:0!important}
+html.mob .mb-tabp .cpbtn{display:none!important}
+/* 手机不放路径：文案的档名、主档和文件标题旁的档名都不显示 */
+html.mob .mb-tabp .copy-cap a.path,html.mob .mb-tabp > .panel-h .ph a.path{display:none!important}
+/* 那一行整行拿掉：文案的「已批准」行、主档的「编辑」行、文件的「上传」行 */
+html.mob .mb-tabp .copy-cap,html.mob #main > section.panel.mb-tabp > .panel-h{display:none!important}
+html.mob .mb-tabp > .panel-b{padding-top:22px!important}
+/* 「编辑」「上传」不占最上面一行：移到这个分页内容的最下面，居中 */
+html.mob #main > section.panel.mb-tabp:not(.mb-hide){display:flex!important;flex-direction:column!important}
+html.mob #main > section.panel.mb-tabp > .panel-h{order:2;border:0!important;padding:4px 16px 24px!important;min-height:0!important;height:auto!important}
+html.mob #main > section.panel.mb-tabp > .panel-h .ph{justify-content:center!important;width:100%}
+html.mob #main > section.panel.mb-tabp > .panel-b{order:1}
+/* 主档、文件：标题那一行不留（按钮移到这一页最下面、居中）；文案：写「已批准 v1.0」这种状态＋版本 */
+html.mob #main > section.panel.mb-tabp > .panel-h{display:none!important}
+html.mob .mb-tabp .mb-btm{display:flex;justify-content:center;padding:22px 0 6px}
+html.mob .mb-tabp .copy-cap .mb-ver{margin-left:6px}
+/* 记录：分类清单在上、内容在下；表格每一笔改成一段一段，短的栏位排在同一行，长的说明自己换行 */
+html.mob .mb-tabp .ws-rec.ws-rx{display:block!important}
+html.mob .mb-tabp .ws-rec .ws-fls{width:auto!important;margin:0 0 28px!important}
+html.mob .mb-tabp .ws-rec .ws-fls > div{width:auto!important}
+html.mob .mb-tabp .ws-rec .tw{overflow:visible!important;width:auto!important}
+html.mob .mb-tabp .ws-rec table.t thead,html.mob .mb-tabp .ws-rec table.t td.cb,html.mob .mb-tabp .ws-rec table.t td:empty{display:none!important}
+html.mob .mb-tabp .ws-rec table.t,html.mob .mb-tabp .ws-rec table.t tbody,html.mob .mb-tabp .ws-rec table.t tr{display:block!important;width:auto!important}
+/* 记录每一笔：第一行左边时间（或单号）、右边结果；第二行说明；第三行小字写谁。路径、档名、商品名这些不放 */
+html.mob .mb-tabp .ws-rec table.t tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;padding:12px 0!important;border-bottom:1px dotted #e3d3d3}
+html.mob .mb-tabp .ws-rec table.t tr:last-child{border-bottom:0}
+html.mob .mb-tabp .ws-rec table.t td,html.mob .mb-tabp .ws-rec table.t td.nw{display:block!important;width:auto!important;border:0!important;padding:0!important;margin:0!important;white-space:normal!important;word-break:break-all;font-size:13px;line-height:1.5}
+/* 分页那一条到内容之间收窄 */
+html.mob .mb-tabp > .panel-b{padding-top:10px!important}
+html.mob .mb-tabp .copy-cap{margin:0 0 4px!important;padding:0!important;line-height:1.4!important}
+html.mob .mb-tabp .copy-col > .copy-sec:first-of-type,html.mob .mb-tabp .copy-cap + .copy-sec{margin-top:26px!important}
+html.mob .mb-tabp .ws-wins{padding-top:0!important;margin-top:0!important}
+html.mob .mb-tabp .ws-wins > .ws-win:first-child{margin-top:14px!important}
+html.mob .mb-tabp .panel-b > .tw{padding-top:0!important;margin-top:0!important}
+html.mob .mb-tabp .copy-cap{display:block!important}
+/* 记录：每一笔三行——上：时间（左）＋结果／状态（右）；中：内容；下：谁、单号。路径、档名都不放 */
+html.mob .mb-tabp .ws-rec .ws-win table.t{display:none!important}
+html.mob .mb-tabp .ws-rec .mb-ri{padding:12px 0;border-bottom:1px dotted #e3d3d3}
+html.mob .mb-tabp .ws-rec .mb-ri:first-child{padding-top:4px}
+html.mob .mb-tabp .ws-rec .mb-ri:last-child{border-bottom:0;padding-bottom:2px}
+html.mob .mb-tabp .ws-rec .mb-rh{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#535353;opacity:.75}
+html.mob .mb-tabp .ws-rec .mb-rh b{font-weight:400;color:#000;opacity:1;white-space:nowrap}
+html.mob .mb-tabp .ws-rec .mb-rb{font-size:13px;line-height:1.6;margin:4px 0 2px;word-break:break-all}
+html.mob .mb-tabp .ws-rec .mb-rf{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#535353;opacity:.75}
+html.mob .mb-tabp .ws-rec .mb-rf a{margin-left:0}
+/* 文件、记录：不要分类清单，每个分类一个框，直接由上往下排（跟主档分页一样） */
+html.mob .mb-tabp .ws-rec .ws-fls{display:none!important}
+html.mob .mb-tabp .ws-rec .ws-win{display:block!important;margin-top:14px!important;margin-bottom:30px!important}
+html.mob .mb-tabp .skufiles .ws-fls{display:none!important}
+html.mob .mb-tabp .skufiles{display:block!important}
+html.mob .mb-tabp .skufiles .sf{display:flex!important;flex-direction:column;margin-top:14px!important;margin-bottom:30px!important}
+html.mob .mb-tabp .skufiles .sf .sf-h .btn{display:inline-flex!important;order:9;align-self:center;margin:14px 0 0!important;min-width:58px!important;padding:0 16px!important;white-space:nowrap}
+html.mob .mb-tabp .skufiles ~ .mb-btm{display:none!important}
+/* 记录的页码：小小的「< 1/2 >」，接在这一页最后一笔的小字那一行最右边；各框自己翻页 */
+html.mob .mb-tabp .ws-rec .mb-rf .mb-rpg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#000}
+html.mob .mb-tabp .ws-rec .mb-rpg span{cursor:pointer;padding:0 2px}
+html.mob .mb-tabp .ws-rec .mb-rpg .dim{color:#bbb;cursor:default}
+html.mob .mb-tabp .ws-rec .mb-rpg b{font-weight:400;cursor:default}
+html.mob .mb-tabp .ws-rec .mb-ri.mb-end{border-bottom:0}
+html.mob .mb-tabp .ws-rec .mb-ri.mb-end{padding-bottom:2px}
+
+/* 商品图不只一张时：左右滑着看，每张都是整个宽度 */
+html.mob section.prod-h > .pv{justify-content:flex-start!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.mob section.prod-h > .pv::-webkit-scrollbar{display:none}
+html.mob section.prod-h > .pv img{flex:0 0 100%;scroll-snap-align:center}
+html.mob section.prod-h > .pv .pv-none{width:100%}
+/* 权限：变灰的照样画出来，按不了 */
+html.mob .mb-pacts span.mb-off,html.mob .mb-tabp .mb-btm .btn.mb-off{opacity:.45;pointer-events:none}
+.mb-dw li.mb-navoff{opacity:.45}
+.mb-ft2 div.mb-off{opacity:.45;pointer-events:none}
 `;
 const mbStyle = document.createElement('style'); mbStyle.id = 'mb-css'; mbStyle.textContent = MB_CSS; document.head.appendChild(mbStyle);
 
@@ -338,15 +475,20 @@ function mbDrawMenu() {
   const ft = mbEl('div', 'mb-ft2'), pop = document.querySelector('header.top .tpop');
   if (pop) for (const c of pop.children) {
     if (c.tagName !== 'A' || c.textContent.trim() === '光标设置') continue;
-    const d = mbEl('div', null, '{ ' + c.textContent.trim() + ' }'); d.onclick = () => { close(); c.click(); }; ft.append(d);
+    const off = c.classList.contains('perm-gray');  // 电脑版变灰的（例如手动刷新），手机也变灰、按不了
+    const d = mbEl('div', off ? 'mb-off' : null, '{ ' + c.textContent.trim() + ' }'); if (!off) d.onclick = () => { close(); c.click(); }; ft.append(d);
   }
   const {page} = route(), k = NAV_OF[page] || page;
   const ul = mbEl('ul');
   const subKeys = MENU.flatMap(m => (m[2] || []).map(x => x[0]));
   const li = (key, label, sub) => { const l = mbEl('li', (sub ? 'sub' : '') + ((sub ? key === page : key === k && !subKeys.includes(page)) ? ' on' : ''), mbEl('i'), label); l.onclick = () => { close(); mbLeave('#/' + key); }; return l; };
-  for (const [key, label, subs] of MENU) {
-    const row = li(key, label); ul.append(row);
-    if (!subs) continue;
+  // 权限：这个账号不能开的页面，菜单不列（跟电脑版一样；有子项的主项目不能开时只是点不了，子项照样能开）
+  const can = kk => { try { const pid = EXT.perm && EXT.perm.page && EXT.perm.page[kk]; return !pid || mbPerm(pid) === 'ok'; } catch (e) { return true; } };
+  for (const [key, label, subs0] of MENU) {
+    const subs = subs0 ? subs0.filter(([sk]) => can(sk)) : null;
+    if (!can(key) && !(subs && subs.length)) continue;
+    const row = li(key, label); if (!can(key)) { row.onclick = null; row.classList.add('mb-navoff'); } ul.append(row);
+    if (!subs || !subs.length) continue;
     // 子项平时收起来，按右边的 ▾ 才展开；现在就在子项那一页的话，自动展开
     let open = subs.some(([sk]) => sk === page);
     const rows = subs.map(([sk, st]) => li(sk, st, true)), arw = mbEl('span', 'mb-sa');
@@ -555,6 +697,106 @@ PAGES.products = async el => {
   el.append(mbEl('div', 'mb', mbEl('div', 'mb-ph', mbEl('div', 'mb-h2', '商品管理'), canManage ? mg : null), flt, srch, acts, mbEl('div', 'mb-lower', grid, pg)));
   draw();
 };
+
+/* ———————————————— 商品页（手机）：电脑版画好之后，照手机的样子整理。重复执行不会重复加东西
+   上半：面包屑＋{ 管理商品 }（按了才出现四个按钮）；下半：文案／主档／文件／记录四个分页，一次只看一块 */
+let mbPKey = '', mbPOpen = false, mbPTab = '', mbPT = 0;
+const MB_P_ACT = {'生成AI资料包': 'product.bundle', '登记AI结果': 'product.draft', '编辑主档': 'product.edit', '提出修正': 'product.req'};
+const MB_P_TAB = {'文案': '文案', '商品主档': '主档', '文件': '文件', '记录': '记录'};
+const MB_REC_PER = {'修正单': 2, '审核记录': 3, '状态变更': 3, '修正记录': 5};  // 记录每一页最多几笔
+const mbGrayEl = e => !!(e.disabled || e.classList.contains('perm-gray') || e.closest('.perm-gray'));
+const mbWinName = w => { const t = w.querySelector('.ws-win-t'); return t ? t.textContent.replace(/^[▶\s]+/, '').trim() : ''; };
+function mbRecList(w) {
+  const name = mbWinName(w), tb = w.querySelector('table.t'); if (!tb) return;
+  const rows = [...tb.querySelectorAll('tbody tr')], old = w.querySelector('.mb-rl');
+  if (old && old.dataset.n === String(rows.length)) return;
+  if (old) old.remove();
+  const mk = (c, ...k) => { const e = document.createElement('div'); e.className = c; for (const x of k) if (x != null && x !== '') e.append(x); return e; };
+  const sp = (t, tag) => { if (!t || t === '–' || t === '—' || t === '-') return null; const e = document.createElement(tag || 'span'); e.textContent = t; return e; };
+  const list = mk('mb-rl'); list.dataset.n = String(rows.length);
+  for (const tr of rows) {
+    const td = [...tr.children].filter(c => !c.classList.contains('cb')), tx = i => td[i] ? td[i].textContent.trim() : '', lk = i => td[i] ? [...td[i].querySelectorAll('a.lk, a:not(.path)')] : [];
+    let hd, bd, ft;
+    if (name === '修正单') { hd = mk('mb-rh', sp(tx(5)), sp(tx(6), 'b')); bd = mk('mb-rb', tx(3)); ft = mk('mb-rf', sp(tx(4)), sp(tx(0)), ...lk(7)); }
+    else if (name === '审核记录') { hd = mk('mb-rh', sp(tx(0)), sp(tx(2), 'b')); bd = mk('mb-rb', tx(4)); ft = mk('mb-rf', sp(tx(3)), sp(tx(1))); }
+    else if (name === '状态变更') { hd = mk('mb-rh', sp(tx(0)), sp(tx(1), 'b')); bd = tx(3) ? mk('mb-rb', tx(3)) : null; ft = mk('mb-rf', sp(tx(2))); }
+    else { hd = mk('mb-rh', sp(tx(0)), sp(tx(1), 'b')); bd = tx(3) ? mk('mb-rb', tx(3)) : null; ft = mk('mb-rf', sp(tx(5)), sp(tx(4)), ...lk(6)); }
+    list.append(mk('mb-ri', hd, bd, ft));
+  }
+  tb.after(list);
+  // 翻页：小小的「< 1/2 >」，接在这一页最后一笔的小字那一行最右边；每个框自己翻
+  const per = MB_REC_PER[name] || 5, items = [...list.children], pages = Math.ceil(items.length / per); if (pages < 2) return;
+  let cur = 1;
+  const pg = document.createElement('span'); pg.className = 'mb-rpg';
+  const prev = document.createElement('span'), next = document.createElement('span'), num = document.createElement('b'); prev.textContent = '<'; next.textContent = '>'; pg.append(prev, num, next);
+  const show = () => {
+    let last = null;
+    items.forEach((it, i) => { const on = i >= (cur - 1) * per && i < cur * per; it.style.display = on ? '' : 'none'; it.classList.remove('mb-end'); if (on) last = it; });
+    if (last) { last.classList.add('mb-end'); let f = last.querySelector('.mb-rf'); if (!f) { f = mk('mb-rf'); last.append(f); } f.append(pg); }
+    num.textContent = cur + '/' + pages; prev.className = cur > 1 ? '' : 'dim'; next.className = cur < pages ? '' : 'dim';
+  };
+  prev.onclick = () => { if (cur > 1) { cur--; show(); } }; next.onclick = () => { if (cur < pages) { cur++; show(); } };
+  show();
+}
+function mbProductFix() {
+  if (!MB_ON) return;
+  let page = ''; try { page = route().page; } catch (e) {}
+  if (page !== 'product') return;
+  const main = document.querySelector('#main'), cr = main && main.querySelector(':scope > .crumb'), head = main && main.querySelector(':scope > section.prod-h');
+  if (!cr || !head) return;
+  if (location.hash !== mbPKey) { mbPKey = location.hash; mbPOpen = false; mbPTab = ''; }
+  // —— 面包屑、{ 管理商品 }、四个按钮（权限：不显示的不画，变灰的画出来但按不了）
+  let wrap = cr.querySelector(':scope > .mb-cr');
+  if (!wrap) { wrap = mbEl('span', 'mb-cr'); wrap.append(...cr.childNodes); cr.append(wrap); }
+  let row = main.querySelector(':scope > .mb-pacts');
+  if (!row) { row = mbEl('div', 'mb-pacts'); cr.after(row); }
+  const acts = [...head.querySelectorAll('.prod-acts .btn')].map(b => { const t = b.textContent.trim(), id = MB_P_ACT[t], v = id ? mbPerm(id) : 'ok'; return {b, t, st: v === 'hide' ? 'hide' : (v === 'gray' || mbGrayEl(b)) ? 'gray' : 'ok'}; }).filter(a => a.st !== 'hide');
+  const sig = acts.map(a => a.t + ':' + a.st).join('|');
+  if (row.dataset.sig !== sig) {
+    row.dataset.sig = sig;
+    row.replaceChildren(...acts.map(a => { const sp = mbEl('span', a.st === 'gray' ? 'mb-off' : null, '{ ' + a.t + ' }'); if (a.st === 'ok') sp.onclick = () => a.b.click(); return sp; }));
+  }
+  let tg = cr.querySelector(':scope > .mb-pa');
+  if (!acts.length) { if (tg) tg.remove(); mbPOpen = false; }
+  else {
+    if (!tg) { tg = mbEl('span', 'mb-pa'); tg.onclick = () => { mbPOpen = !mbPOpen; mbProductFix(); }; cr.append(tg); }
+    const txt = mbPOpen ? '{ 完成 }' : '{ 管理商品 }'; if (tg.textContent !== txt) tg.textContent = txt; tg.classList.toggle('done', mbPOpen);
+  }
+  const disp = mbPOpen && acts.length ? '' : 'none'; if (row.style.display !== disp) row.style.display = disp;
+  // —— 四个分页
+  const secs = [...main.querySelectorAll(':scope > section.panel:not(.prod-h)')].map(sec => { const t = sec.querySelector(':scope > .panel-h .panel-t'), title = t ? t.textContent.trim() : ''; return {sec, title, name: MB_P_TAB[title] || title}; });
+  let bar = main.querySelector(':scope > .mb-tabs');
+  if (!secs.length) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = mbEl('div', 'mb-tabs'); secs[0].sec.before(bar); }
+  const tsig = secs.map(x => x.name).join('|');
+  if (bar.dataset.sig !== tsig) {
+    bar.dataset.sig = tsig;
+    bar.replaceChildren(...secs.map(x => { const sp = mbEl('span', null, x.name); sp.onclick = () => { mbPTab = x.name; mbProductFix(); }; return sp; }));
+  }
+  if (!secs.some(x => x.name === mbPTab)) mbPTab = secs[0].name;
+  secs.forEach((x, i) => { x.sec.classList.add('mb-tabp'); x.sec.classList.toggle('mb-hide', x.name !== mbPTab); bar.children[i].classList.toggle('on', x.name === mbPTab); });
+  for (const {sec} of secs) {
+    const pb = sec.querySelector(':scope > .panel-b'); if (!pb) continue;
+    // 主档的「编辑」：放到这一页最下面、居中（按的是原本那一颗；权限照原本那一颗）
+    const orig = sec.querySelector(':scope > .panel-h .ph .btn:not(.ws-fup)'); let btm = pb.querySelector(':scope > .mb-btm');
+    if (!orig) { if (btm) btm.remove(); }
+    else {
+      if (!btm) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn ghost sm'; nb.textContent = orig.textContent.trim(); nb.onclick = () => { const o = sec.querySelector(':scope > .panel-h .ph .btn:not(.ws-fup)'); if (o) o.click(); }; btm = mbEl('div', 'mb-btm', nb); pb.append(btm); }
+      const nb = btm.querySelector('.btn'), off = mbGrayEl(orig); nb.classList.toggle('mb-off', off); if (nb.disabled !== off) nb.disabled = off;
+    }
+    // 文件：每个文件夹一个框，全部排出来
+    for (const f of pb.querySelectorAll('.skufiles > .sf:not(.ws-on)')) f.classList.add('ws-on');
+    // 记录：每一笔改成三行，各框自己翻页
+    for (const w of pb.querySelectorAll('.ws-rec .ws-win')) mbRecList(w);
+    // 文案：状态后面写版本（从文案档名里的 _v1.0_ 取）
+    for (const c of pb.querySelectorAll('.copy-cap')) { if (c.querySelector('.mb-ver')) continue; const a = c.querySelector('a.path'), m = a && /_v(\d+(?:\.\d+)*)_/.exec(a.textContent); if (m) c.append(mbEl('span', 'mb-ver', 'v' + m[1])); }
+  }
+}
+const mbProductSoon = () => { clearTimeout(mbPT); mbPT = setTimeout(() => { try { mbProductFix(); } catch (e) { console.warn('手机版商品页', e); } }, 60); };
+const mbProd1 = PAGES.product;
+PAGES.product = async function () { const r = await mbProd1.apply(this, arguments); if (MB_ON) mbProductSoon(); return r; };
+// 电脑版自己之后还会再整理（主档的框、文件和记录的清单、权限的变灰），整理完手机版再排一次
+new MutationObserver(() => { if (MB_ON && location.hash.startsWith('#/product/')) mbProductSoon(); }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
 
 /* ———————————————— 手机版 ⇄ 电脑版：画面宽度变了自己切换，不用重新整理（登入状态、所在页面都留着） */
 let mbBusy = false;
