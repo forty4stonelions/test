@@ -133,11 +133,12 @@ html.mob .mask .dlg-f,html.mob .ws-rc .dlg-f{display:flex!important;gap:10px!imp
 html.mob .ws-rc .dlg-f{padding:14px 0 0!important}
 html.mob .mask .dlg-f .btn,html.mob .ws-rc .dlg-f .btn{flex:1 1 0!important;min-width:0!important;height:48px!important;min-height:48px!important;line-height:48px!important;padding:0 26px!important;font-size:16px!important;text-align:center!important;justify-content:center!important;white-space:nowrap!important}
 /* 商品卡片：手机上用没有 sku 的物品卡片那个版本——上面缩图、下面丝带上的商品名，资讯不放 */
-html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:center!important;gap:0!important}
-html.mob .ws-ic.ws-g .ws-g-left{width:auto!important}
-html.mob .ws-ic.ws-g .ws-ic-cv{width:150px!important;height:150px!important}
+html.mob .mask .dlg:has(.ws-ic.ws-g){width:76vw!important;max-width:300px!important}  /* 商品卡片的框收窄 */
+html.mob .ws-ic.ws-g{flex-direction:column!important;align-items:stretch!important;gap:0!important}
+html.mob .ws-ic.ws-g .ws-g-left{width:auto!important;align-items:stretch!important}
+html.mob .ws-ic.ws-g .ws-ic-cv{width:100%!important;height:auto!important;aspect-ratio:1/1}  /* 缩图放大：撑满框里面的宽度 */
 html.mob .ws-ic.ws-g .ws-ic-none{font-size:12px!important}
-html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important}
+html.mob .ws-ic.ws-g .ws-g-rib{width:auto!important;min-width:136px!important;max-width:100%!important;align-self:center!important}
 html.mob .ws-ic.ws-g .ws-g-right{display:none!important}
 /* 提示：小弹窗 */
 .mb-toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);z-index:2147483600;width:max-content;max-width:82vw;background:#fbf7f6;color:#000;border:2px solid #000;border-radius:14px;padding:12px 18px;font-family:var(--ws-mono),"Fusion Pixel 12px Monospaced SC",monospace;font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:center;word-break:break-all;box-sizing:border-box}
