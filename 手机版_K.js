@@ -207,6 +207,8 @@ html.mb-open .mb-ov{display:block}
 html.mb-open .mb-dw{display:flex}
 /* iPhone、iPad 的 Safari：固定定位的东西画不到浏览器工具列后面，菜单和暗色遮罩改成跟着页面高度；「登出」那一条留出工具列的高度 */
 html.mob.mb-ios body{position:relative!important}
+html.mb-ios,html.mb-ios body{overscroll-behavior:none}
+html.mb-ios body #main{overscroll-behavior:contain}
 html.mb-ios .mb-ov,html.mb-ios .mb-dw{position:absolute}
 html.mb-ios .mb-dw .mb-ft2{padding-bottom:calc(20px + var(--mb-tb))!important}
 .mb-dw .mb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
@@ -1517,8 +1519,17 @@ function mbScreenH() {
   if (!on) { de.style.removeProperty('--mb-h'); return; }
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
   document.body.appendChild(p); const l = p.getBoundingClientRect().height; p.remove();
-  de.style.setProperty('--mb-h', Math.max(l, window.outerHeight || 0).toFixed(2) + 'px');
+  // 真机上 window.outerHeight 不到屏幕最底（菜单、空白页底部都停在 100lvh 那条线），再跟屏幕本身的高度比，取最大的
+  const sc = window.screen ? (window.matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) : 0;
+  de.style.setProperty('--mb-h', Math.max(l, window.outerHeight || 0, sc || 0).toFixed(2) + 'px');
 }
+// 页面加高以后整份文档会被滑动（顶栏被推到状态栏后面）：一滑就归零；正在打字、放大画面时不管
+window.addEventListener('scroll', () => {
+  if (!document.documentElement.classList.contains('mb-ios') || !window.scrollY) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (window.visualViewport && visualViewport.scale > 1.01) return;
+  window.scrollTo(0, 0);
+}, {passive: true});
 window.addEventListener('resize', mbScreenH); window.addEventListener('orientationchange', () => setTimeout(mbScreenH, 300));
 // 最下面留给浏览器工具列的那一段：颜色跟着页面最下面那一块；回传这一段的高度
 function mbTbTint(el) {
