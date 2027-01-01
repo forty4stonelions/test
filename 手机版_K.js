@@ -53,9 +53,9 @@ html.mob,html.mob body{background:#e3d3d3!important}
 html.mob body{margin:0!important;overflow-x:hidden!important}
 /* 画面分上下两块：上面顶栏永远在最上面，只有下面内容（#main）自己上下滑 */
 html.mob,html.mob body{height:100%!important;overflow:hidden!important}
-/* 浏览器工具列浮在画面上的手机（iOS 26 的 Safari）：页面铺到屏幕最底，最下面留出工具列的高度；别的手机这个高度是 0，跟原来一样 */
-html.mob{--mb-tb:calc(100lvh - 100dvh)}
-html.mob body{display:flex!important;flex-direction:column!important;height:calc(100dvh + var(--mb-tb))!important}
+/* iPhone、iPad 的 Safari：页面高度用程序量出来的屏幕高度（--mb-h），铺到屏幕最底；最下面留出「屏幕高度减 100dvh」。别的手机没有 --mb-h，高度就是 100dvh、留空是 0 */
+html.mob{--mb-tb:calc(var(--mb-h,100dvh) - 100dvh)}
+html.mob body{display:flex!important;flex-direction:column!important;height:var(--mb-h,100dvh)!important}
 html.mob body #main::after{content:"";display:block;height:var(--mb-tb);background:var(--mb-tbc,transparent)}
 html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
@@ -1504,6 +1504,17 @@ function mbSeriesFix() {
   }
   if (lv !== mbSrLv) { mbSrLv = lv; top(); }
 }
+// 只有 iPhone、iPad 的 Safari 才量屏幕高度（微信、Chrome、加到主屏幕、安卓都不量）
+const MB_IOS = (() => { try { const u = navigator.userAgent; return CSS.supports('-webkit-touch-callout', 'none') && /Safari\//.test(u) && !/CriOS|FxiOS|EdgiOS|OPiOS|MicroMessenger|QQ\//.test(u) && !navigator.standalone; } catch (e) { return false; } })();
+// 屏幕高度：100lvh 和 window.outerHeight 里大的那个（Safari 的样式拿不到浮动工具列后面那一段）
+function mbScreenH() {
+  const de = document.documentElement;
+  if (!MB_IOS || !de.classList.contains('mob') || !document.body) { de.style.removeProperty('--mb-h'); return; }
+  const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(p); const l = p.getBoundingClientRect().height; p.remove();
+  de.style.setProperty('--mb-h', Math.max(l, window.outerHeight || 0).toFixed(2) + 'px');
+}
+window.addEventListener('resize', mbScreenH); window.addEventListener('orientationchange', () => setTimeout(mbScreenH, 300));
 // 最下面留给浏览器工具列的那一段：颜色跟着页面最下面那一块；回传这一段的高度
 function mbTbTint(el) {
   const main = document.querySelector('#main'); if (!main) return 0;
@@ -1550,6 +1561,7 @@ const mbApply = async () => {
   mbBusy = true; MB_ON = want;
   const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open', 'mb-kb');
   if (want) { const vp = document.querySelector('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'; }  // 页面铺到浏览器工具列后面
+  mbScreenH();
   for (const t of document.querySelectorAll('.mb-toast')) t.remove();
   try {
     if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
