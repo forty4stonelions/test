@@ -54,6 +54,10 @@ html.mob body{margin:0!important;overflow-x:hidden!important}
 /* 画面分上下两块：上面顶栏永远在最上面，只有下面内容（#main）自己上下滑 */
 html.mob,html.mob body{height:100%!important;overflow:hidden!important}
 html.mob body{display:flex!important;flex-direction:column!important;height:100dvh!important}
+/* iPhone、iPad：整份文档不准被拖动（一拖，Safari 的工具列会缩起来、顶栏被推到状态栏后面）。外层固定在画面上，只有 #main 和菜单自己滑，滑到头也不往外传 */
+html.mob.mb-ios body{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}
+html.mob.mb-ios,html.mob.mb-ios body{overscroll-behavior:none}
+html.mob.mb-ios body #main,html.mob.mb-ios .mb-dw{overscroll-behavior:contain}
 html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
 html.mob body #main{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
@@ -1539,6 +1543,7 @@ const mbApply = async () => {
   try { if (S && S.dirty) return; } catch (e) {}  // 有还没保存的修改：先不切，保存或离开那一页之后再切
   mbBusy = true; MB_ON = want;
   const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open', 'mb-kb');
+  de.classList.toggle('mb-ios', want && !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')));  // iPhone、iPad 的浏览器
   for (const t of document.querySelectorAll('.mb-toast')) t.remove();
   try {
     if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
