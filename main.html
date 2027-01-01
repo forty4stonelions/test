@@ -804,7 +804,7 @@ pre.need-box{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scroll
     if(now-last>400){unlock();startIn=!!box}last=now;
     if(box&&!startIn&&locked!==box){unlock();box.style.overflowY='hidden';locked=box}
     clearTimeout(tm);tm=setTimeout(unlock,420)},{capture:true,passive:true});})();</script>
-<style id="st-cols">.tw:has(>table.st-t){container-type:inline-size}@container (min-width:1000px){table.st-t col:nth-child(2){width:16%!important}table.st-t col:nth-child(3){width:22%!important}table.st-t col:nth-child(4){width:20%!important}table.st-t col:nth-child(5){width:14%!important}}</style>
+<style id="st-cols">.tw:has(>table.st-t){container-type:inline-size}@container (min-width:1000px){table.st-t col:nth-last-child(5){width:16%!important}table.st-t col:nth-last-child(4){width:22%!important}table.st-t col:nth-last-child(3){width:20%!important}table.st-t col:nth-last-child(2){width:14%!important}}</style>
 <style id="ck-gap">.ck2>.fmt>i{margin-right:6px}</style>
 <style id="del-sku">.stickybar .del-sku{margin-left:auto;color:#cf222e!important}.stickybar .del-sku::before,.stickybar .del-sku::after{color:#cf222e!important}</style>
 <style id="sign-warn">.sign-warn{background:#fff8c5;border:1px solid rgba(212,167,44,.4);border-radius:6px;padding:10px 16px;margin:0 0 16px;display:flex;gap:10px;align-items:center;color:#1F2328}.sign-warn i{flex:none;width:16px;height:16px;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%239a6700' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/%3E%3C/svg%3E") no-repeat center/16px}html[data-theme=dark] .sign-warn{background:rgba(187,128,9,.15);border-color:rgba(187,128,9,.4);color:#e6edf3}html[data-theme=dark] .sign-warn i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23d29922' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/%3E%3C/svg%3E")}</style>
@@ -4277,7 +4277,7 @@ async function queuePage(el, arg, page) {
       row('意见', rf['必须修改']), row('退回位置', rf['指定修改位置']),  // 名称、顺序和审核页一致
       row('目标平台', rf['目标平台']), row('修改权限', rf['修改权限'], 'L1 指定词句／L2 指定段落／L3 指定模块／L4 全文。未指定默认 L1。'),
       row('必须保留', rf['必须保留']), row('禁止事项', rf['禁止事项']), row('输出方式', rf['输出方式']),
-      row('换词', h('label', {class: 'chk'}, wordsCb, ' 附竞品单词库'), '要换词时勾选：修正资料包会带上整份竞品单词库（平时不带）'));
+      row('换词', h('label', {class: 'chk'}, wordsCb, ' 附竞品单词库')));
     let rv;
     for (;;) {  // 「必须修改」没写就再打开一次，已填的内容保留
       if (!(await modal({title: '退回修正', body, wide: true, buttons: [{label: '取消', value: false, ghost: true}, {label: '退回', value: true}]}))) return;
@@ -4304,7 +4304,7 @@ async function queuePage(el, arg, page) {
       if (!(await chkGate('通过'))) return;
       if (items.length && checked().length < items.length && !(await confirmBox('审核通过', `检查清单还有 ${items.length - checked().length} 项未勾选，仍然通过？`, '通过'))) return;
       rec('通过', {secs: Object.fromEntries([SEC.n2, SEC.feat, SEC.amz].filter(n => normSec(d.sections[n])).map(n => [n, secHash(d.sections[n])]))});
-      if (noAmz) setStatus(sel, '待生成', '审核通过（商品名②・商品特征），接着生成亚马逊专用');
+      if (noAmz) setStatus(sel, '待生成', '审核通过');
       else setStatus(sel, '待批示', '审核通过');
       await saveData(); updateCounts(); toast(noAmz ? '审核通过，状态：待生成（接着生成亚马逊专用）' : '审核通过，状态：待批示'); goNext();
     })]
@@ -4676,7 +4676,7 @@ PAGES.requests = async (el, arg) => {
   const skuPart = h('div', null, row('商品', skuSel), row('目标平台', (f['目标平台'] = radioGroup(['通用', '亚马逊专用']))), row('修改权限', lv, 'L1 指定词句／L2 指定段落／L3 指定模块／L4 全文。未指定默认 L1。'),
     row('指定修改位置', T('指定修改位置', '标题／模块／段落编号／原句')), row('必须修改', T('必须修改', '明确问题和目标', 3)), row('必须保留', T('必须保留', '商品事实、术语、句子、结构、顺序')),
     row('禁止事项', T('禁止事项', '不得增加／删减／改变的内容')), row('参考依据', T('参考依据', '官方文件名、页码、链接、审核意见')), row('输出方式', out),
-    row('换词', h('label', {class: 'chk'}, wordsCb, ' 附竞品单词库'), '要换词时勾选：修正资料包会带上整份竞品单词库（平时不带）'));
+    row('换词', h('label', {class: 'chk'}, wordsCb, ' 附竞品单词库')));
   const filePart = h('div', {style: 'display:none'}, row('文件', h('div', null, fileInp, dl)), row('修改内容', T('修改内容', '要改什么', 3)), row('原因', T('原因', '为什么要改')));
   typeSel.addEventListener('change', () => { skuPart.style.display = typeSel.value === 'sku' ? '' : 'none'; filePart.style.display = typeSel.value === 'file' ? '' : 'none'; });
   const submit = btn('提交修正单', async () => {
@@ -4784,7 +4784,7 @@ PAGES.requests = async (el, arg) => {
   sq.addEventListener('input', () => { ssel.clear(); updS(); spg.reset(); drawSt(); });
   el.append(h('div', {class: 'req-grid req-split'}, formPanel, h('div', {class: 'req-side'}, h('div', {class: 'req-side-in'},
       panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '修正单'), h('span', {class: 'sp'}), filt), reqBody),
-      panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '状态变更'), h('span', {class: 'muted sm'}, '只删记录，商品当前状态不变'), h('span', {class: 'sp'}), sDel, h('div', {style: 'width:220px'}, sq)), stBody)))),
+      panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '状态变更'), h('span', {class: 'sp'}), sDel, h('div', {style: 'width:220px'}, sq)), stBody)))),
     panel(h('div', {class: 'ph'}, h('span', {class: 'panel-t'}, '修正记录'), h('span', {class: 'muted sm'}, `每次修改的旧版保存在 ${SYS.hist}/，可查看、恢复`), h('span', {class: 'sp'}), delBtn, h('div', {style: 'width:280px'}, q)), logBox));
   requestAnimationFrame(() => { drawReqs(); drawSt(); });
 };
