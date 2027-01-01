@@ -4832,5 +4832,16 @@ writeRaw = async function (...a) { if (EXT.hooks.beforeWrite) EXT.hooks.beforeWr
 removePath = async function (...a) { if (EXT.hooks.beforeWrite) EXT.hooks.beforeWrite('删除', a[0]); return extRemove0(...a); };
 dirH = async function (path, create = false) { if (create && EXT.hooks.beforeWrite) EXT.hooks.beforeWrite('建资料夹', path); return extDir0(path, create); };
 </script>
+<script id="mob-hook">
+/* 正式版手机版接口：只做一件事——该用手机版的时候，读进跟这个页面放在同一个文件夹的 手机版_正式版.js。
+   打开时是手机宽度就读；电脑宽度打开、后来窗口变窄，也去读（只读一次）。没有那个档就什么都不做。
+   手机版的画面、样式、切换全部在 手机版_正式版.js 里。要拿掉手机版：删掉这一块，再删掉 手机版_正式版.js。 */
+(() => {
+  const mq = matchMedia('(max-width:600px), (pointer:coarse) and (max-height:600px)'), src = encodeURI('手机版_正式版.js');
+  if (mq.matches) { document.write('<script src="' + src + '"><\/script>'); return; }
+  const load = () => { if (!mq.matches || window.GH_DONE || window.GH_LOADING) return; window.GH_LOADING = 1; const s = document.createElement('script'); s.src = src; document.head.append(s); };
+  if (mq.addEventListener) mq.addEventListener('change', load); else mq.addListener(load);
+})();
+</script>
 </body>
 </html>
