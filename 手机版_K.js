@@ -205,6 +205,10 @@ html.mob .mask .mb-bun .path-cell{word-break:break-all!important}
 .mb-dw{position:fixed;left:0;top:0;bottom:0;width:76%;background:var(--bg);z-index:901;display:none;flex-direction:column;overflow-y:auto}
 html.mb-open .mb-ov{display:block}
 html.mb-open .mb-dw{display:flex}
+/* iPhone、iPad 的 Safari：固定定位的东西画不到浏览器工具列后面，菜单和暗色遮罩改成跟着页面高度；「登出」那一条留出工具列的高度 */
+html.mob.mb-ios body{position:relative!important}
+html.mb-ios .mb-ov,html.mb-ios .mb-dw{position:absolute}
+html.mb-ios .mb-dw .mb-ft2{padding-bottom:calc(20px + var(--mb-tb))!important}
 .mb-dw .mb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
 .mb-dw .mb-hd b{letter-spacing:.3em;font-size:15px;font-weight:400}
 .mb-dw .mb-x{font-size:18px;cursor:pointer}
@@ -1509,7 +1513,8 @@ const MB_IOS = (() => { try { const u = navigator.userAgent; return CSS.supports
 // 屏幕高度：100lvh 和 window.outerHeight 里大的那个（Safari 的样式拿不到浮动工具列后面那一段）
 function mbScreenH() {
   const de = document.documentElement;
-  if (!MB_IOS || !de.classList.contains('mob') || !document.body) { de.style.removeProperty('--mb-h'); return; }
+  const on = MB_IOS && de.classList.contains('mob') && !!document.body; de.classList.toggle('mb-ios', on);
+  if (!on) { de.style.removeProperty('--mb-h'); return; }
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
   document.body.appendChild(p); const l = p.getBoundingClientRect().height; p.remove();
   de.style.setProperty('--mb-h', Math.max(l, window.outerHeight || 0).toFixed(2) + 'px');
