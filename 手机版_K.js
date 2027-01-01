@@ -53,10 +53,7 @@ html.mob,html.mob body{background:#e3d3d3!important}
 html.mob body{margin:0!important;overflow-x:hidden!important}
 /* 画面分上下两块：上面顶栏永远在最上面，只有下面内容（#main）自己上下滑 */
 html.mob,html.mob body{height:100%!important;overflow:hidden!important}
-/* iPhone、iPad 的 Safari：页面高度用程序量出来的屏幕高度（--mb-h），铺到屏幕最底；最下面留出「屏幕高度减 100dvh」。别的手机没有 --mb-h，高度就是 100dvh、留空是 0 */
-html.mob{--mb-tb:calc(var(--mb-h,100dvh) - 100dvh)}
-html.mob body{display:flex!important;flex-direction:column!important;height:var(--mb-h,100dvh)!important}
-html.mob body #main::after{content:"";display:block;height:var(--mb-tb);background:var(--mb-tbc,transparent)}
+html.mob body{display:flex!important;flex-direction:column!important;height:100dvh!important}
 html.mob header.top,html.mob .ws-deco{display:none!important}
 html.mob #main{position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;transform:none!important}
 html.mob body #main{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
@@ -205,12 +202,6 @@ html.mob .mask .mb-bun .path-cell{word-break:break-all!important}
 .mb-dw{position:fixed;left:0;top:0;bottom:0;width:76%;background:var(--bg);z-index:901;display:none;flex-direction:column;overflow-y:auto}
 html.mb-open .mb-ov{display:block}
 html.mb-open .mb-dw{display:flex}
-/* iPhone、iPad 的 Safari：固定定位的东西画不到浏览器工具列后面，菜单和暗色遮罩改成跟着页面高度；「登出」那一条留出工具列的高度 */
-html.mob.mb-ios body{position:relative!important}
-html.mb-ios,html.mb-ios body{overscroll-behavior:none}
-html.mb-ios body #main{overscroll-behavior:contain}
-html.mb-ios .mb-ov,html.mb-ios .mb-dw{position:absolute}
-html.mb-ios .mb-dw .mb-ft2{padding-bottom:calc(20px + var(--mb-tb))!important}
 .mb-dw .mb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
 .mb-dw .mb-hd b{letter-spacing:.3em;font-size:15px;font-weight:400}
 .mb-dw .mb-x{font-size:18px;cursor:pointer}
@@ -1510,40 +1501,12 @@ function mbSeriesFix() {
   }
   if (lv !== mbSrLv) { mbSrLv = lv; top(); }
 }
-// 只有 iPhone、iPad 的 Safari 才量屏幕高度（微信、Chrome、加到主屏幕、安卓都不量）
-const MB_IOS = (() => { try { const u = navigator.userAgent; return CSS.supports('-webkit-touch-callout', 'none') && /Safari\//.test(u) && !/CriOS|FxiOS|EdgiOS|OPiOS|MicroMessenger|QQ\//.test(u) && !navigator.standalone; } catch (e) { return false; } })();
-// 屏幕高度：100lvh 和 window.outerHeight 里大的那个（Safari 的样式拿不到浮动工具列后面那一段）
-function mbScreenH() {
-  const de = document.documentElement;
-  const on = MB_IOS && de.classList.contains('mob') && !!document.body; de.classList.toggle('mb-ios', on);
-  if (!on) { de.style.removeProperty('--mb-h'); return; }
-  const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
-  document.body.appendChild(p); const l = p.getBoundingClientRect().height; p.remove();
-  // 真机上 window.outerHeight 不到屏幕最底（菜单、空白页底部都停在 100lvh 那条线），再跟屏幕本身的高度比，取最大的
-  const sc = window.screen ? (window.matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) : 0;
-  de.style.setProperty('--mb-h', Math.max(l, window.outerHeight || 0, sc || 0).toFixed(2) + 'px');
-}
-// 页面加高以后整份文档会被滑动（顶栏被推到状态栏后面）：一滑就归零；正在打字、放大画面时不管
-window.addEventListener('scroll', () => {
-  if (!document.documentElement.classList.contains('mb-ios') || !window.scrollY) return;
-  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-  if (window.visualViewport && visualViewport.scale > 1.01) return;
-  window.scrollTo(0, 0);
-}, {passive: true});
-window.addEventListener('resize', mbScreenH); window.addEventListener('orientationchange', () => setTimeout(mbScreenH, 300));
-// 最下面留给浏览器工具列的那一段：颜色跟着页面最下面那一块；回传这一段的高度
-function mbTbTint(el) {
-  const main = document.querySelector('#main'); if (!main) return 0;
-  if (el) main.style.setProperty('--mb-tbc', getComputedStyle(el).backgroundColor); else main.style.removeProperty('--mb-tbc');
-  return parseFloat(getComputedStyle(main, '::after').height) || 0;
-}
 // 内容不满一页时，让浅色那块刚好铺到画面最底（不露出页面底色）
 function mbFill(el) {
   const main = document.querySelector('#main'); if (!el || !main) return;
-  const tb = mbTbTint(el);
   if (el.style.minHeight) el.style.minHeight = '';
   if (main.scrollHeight > main.clientHeight + 1) return;
-  const r = el.getBoundingClientRect(), mr = main.getBoundingClientRect(), gap = mr.top + main.clientHeight - tb - r.bottom; if (gap <= 0.2) return;
+  const r = el.getBoundingClientRect(), mr = main.getBoundingClientRect(), gap = mr.top + main.clientHeight - r.bottom; if (gap <= 0.2) return;
   const cs = getComputedStyle(el); let h = r.height + gap;
   if (cs.boxSizing !== 'border-box') h -= parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
   el.style.minHeight = h.toFixed(2) + 'px';
@@ -1555,7 +1518,7 @@ function mbFillPage(page) {
   else if (MB_FILE_PAGES.includes(page)) mbFill(q('#main .split.mb-fl.mb-tree > .tree') || q('#main .split.mb-fl.mb-file > .viewer .fv-b'));
   else if (page === 'series') mbFill(q('#main > .mb.mb-srs > .mb-lower') || q('#main > .mb.mb-srl > .mb-lower') || q('#main .qgrid.mb-sr.mb-l3 .qmain > section.panel:not(.mb-hide)'));
 }
-function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (MB_FILE_PAGES.includes(page)) mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); if (page === 'product') mbTbTint([...document.querySelectorAll('#main > *')].filter(e => e.getClientRects().length).pop()); else if (!page || page === 'home') mbTbTint(null); } catch (e) {} }
+function mbPageFix() { let page = ''; try { page = route().page; } catch (e) {} if (page === 'product') mbProductFix(); else if (page === 'review' || page === 'approve') mbQueueFix(); else if (page === 'requests') mbReqFix(); else if (MB_FILE_PAGES.includes(page)) mbFilesFix(); else if (page === 'series') mbSeriesFix(); try { mbFillPage(page); } catch (e) {} }
 let mbObs = null;
 const mbFixNow = () => { try { mbPageFix(); } catch (e) { console.warn('手机版页面整理', e); } if (mbObs) mbObs.takeRecords(); };  // 自己排版造成的变动不算数，免得一直重排
 // 系统画面有变动：在这一格画面画出来之前就排好（用 requestAnimationFrame，不再隔 60 毫秒，电脑版的样子不会闪出来）
@@ -1576,8 +1539,6 @@ const mbApply = async () => {
   try { if (S && S.dirty) return; } catch (e) {}  // 有还没保存的修改：先不切，保存或离开那一页之后再切
   mbBusy = true; MB_ON = want;
   const de = document.documentElement; de.classList.toggle('mob', want); de.classList.remove('mb-open', 'mb-kb');
-  if (want) { const vp = document.querySelector('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'; }  // 页面铺到浏览器工具列后面
-  mbScreenH();
   for (const t of document.querySelectorAll('.mb-toast')) t.remove();
   try {
     if (document.querySelector('header.top')) {  // 已经进到系统里才要重画；启动、登入画面只换样式
